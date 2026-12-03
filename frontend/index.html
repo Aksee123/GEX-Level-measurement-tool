@@ -3,12 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231b1815'/%3E%3Cpath d='M3 4h10M3 8h7M3 12h10' stroke='%23e8c15a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='2' fill='%23151515'/%3E%3Cpath d='M3 4h10M3 8h7M3 12h10' stroke='%23f2b705' stroke-width='2'/%3E%3C/svg%3E"
     />
-    <title>GEX Levels and Gamma Ladder (trial)</title>
+    <title>GEX Levels</title>
+    <!--
+      Runs before React so the first paint already has the right theme (no flash).
+      Same order as initialTheme() in src/ui/theme/themeStore.ts: saved choice, system setting, dark.
+      The two background values must equal PALETTES.dark.bg / PALETTES.light.bg (checked by indexHtml.test.ts).
+    -->
+    <script>
+      (function () {
+        var BG = { dark: "#0e0e0e", light: "#f7f7f5" };
+        var theme = null;
+        try {
+          theme = window.localStorage.getItem("gex-theme");
+        } catch (e) {
+          theme = null;
+        }
+        if (theme !== "light" && theme !== "dark") {
+          theme =
+            typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: light)").matches
+              ? "light"
+              : "dark";
+        }
+        var root = document.documentElement;
+        root.setAttribute("data-theme", theme);
+        root.style.colorScheme = theme;
+        root.style.backgroundColor = BG[theme];
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

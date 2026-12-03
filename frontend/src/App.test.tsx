@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { App } from "./App";
@@ -295,5 +295,69 @@ describe("App", () => {
     expect(strikes).toEqual([110, 106, 104, 100]);
     const ranks = rows.map((r) => r.querySelector('[data-col="rank"]')!.textContent);
     expect(ranks).toEqual(["3", "1", "", "2"]);
+  });
+
+  it("hover: enter A, enter B, then a late leave on A leaves only B highlighted (ladder)", async () => {
+    render(<App service={fakeService([build()]).service} />);
+    await screen.findByTestId("level-chart");
+    const a = screen.getByTestId("ladder-row-104");
+    const b = screen.getByTestId("ladder-row-106");
+
+    fireEvent.pointerEnter(a);
+    fireEvent.pointerEnter(b);
+    // Out of order: the leave for A arrives after B was entered. relatedTarget is the row's
+    // container (still inside the panel), so React reports only "left A", not "entered B" again.
+    fireEvent.pointerLeave(a, { relatedTarget: a.parentElement });
+
+    const active = screen.getAllByTestId(/^ladder-row-/).filter((r) => r.classList.contains("active"));
+    expect(active).toEqual([b]);
+    expect(screen.getByTestId("details").textContent).toContain("Strike 106");
+  });
+
+  it("hover: same out-of-order sequence on the level toggles", async () => {
+    render(<App service={fakeService([build()]).service} />);
+    await screen.findByTestId("level-chart");
+    const a = screen.getByTestId("toggle-row-top_gex:100");
+    const b = screen.getByTestId("toggle-row-call_wall");
+
+    fireEvent.pointerEnter(a);
+    fireEvent.pointerEnter(b);
+    fireEvent.pointerLeave(a, { relatedTarget: a.parentElement });
+
+    const active = screen.getAllByTestId(/^toggle-row-/).filter((r) => r.classList.contains("active"));
+    expect(active).toEqual([b]);
+    // No ladder row is highlighted at the same time.
+    expect(screen.getAllByTestId(/^ladder-row-/).filter((r) => r.classList.contains("active"))).toEqual([]);
+  });
+
+  it("hover: leaving the whole panel clears it, and the pinned row comes back", async () => {
+    const user = userEvent.setup();
+    render(<App service={fakeService([build()]).service} />);
+    await screen.findByTestId("level-chart");
+    const pinnedRow = screen.getByTestId("ladder-row-100");
+    const other = screen.getByTestId("ladder-row-110");
+    await user.click(pinnedRow);
+    await user.unhover(pinnedRow);
+
+    fireEvent.pointerEnter(other);
+    const activeNow = () => screen.getAllByTestId(/^ladder-row-/).filter((r) => r.classList.contains("active"));
+    expect(activeNow()).toEqual([other]);
+
+    // Pointer leaves the ladder panel without a row-level leave (fast mouse).
+    fireEvent.pointerLeave(screen.getByRole("region", { name: "Gamma ladder" }));
+    expect(activeNow()).toEqual([pinnedRow]);
+    expect(screen.getByTestId("details").textContent).toContain("pinned");
+  });
+
+  it("theme toggle in the header switches data-theme", async () => {
+    const user = userEvent.setup();
+    window.localStorage.removeItem("gex-theme");
+    render(<App service={fakeService([build()]).service} />);
+    await screen.findByTestId("level-chart");
+    const header = screen.getByRole("banner");
+    await user.click(within(header).getByRole("button", { name: "Light" }));
+    expect(document.documentElement.dataset.theme).toBe("light");
+    await user.click(within(header).getByRole("button", { name: "Dark" }));
+    expect(document.documentElement.dataset.theme).toBe("dark");
   });
 });

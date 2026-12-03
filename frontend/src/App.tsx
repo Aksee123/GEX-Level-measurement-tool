@@ -1,4 +1,4 @@
-// OWNER: S4 (UI). The UI only knows SnapshotService and SnapshotResult.
+// OWNER: B5 (UI shell); B6 wires the HTTP services in wave B. The UI only knows SnapshotService and SnapshotResult.
 import { useEffect, useMemo, useState } from "react";
 import type { SnapshotIndexEntry, SnapshotResult, SnapshotService, Underlying } from "./types";
 import { DataStatus } from "./ui/components/DataStatus";
@@ -9,8 +9,10 @@ import { InstrumentSelector } from "./ui/components/InstrumentSelector";
 import { LevelChart } from "./ui/components/LevelChart";
 import { LevelToggles, type SeriesVisibility } from "./ui/components/LevelToggles";
 import { MethodologyPanel } from "./ui/components/MethodologyPanel";
+import { ThemeToggle } from "./ui/components/ThemeToggle";
 import { WarningStrip } from "./ui/components/WarningStrip";
 import { sameFocus, type Focus } from "./ui/focus";
+import { ThemeProvider } from "./ui/theme/ThemeProvider";
 import { setMany, toggleOne, type Visibility } from "./ui/visibility";
 
 /** "<source>. Not market data." without repeating the phrase when the source already says it. */
@@ -25,7 +27,16 @@ interface AppProps {
 
 type Load = { state: "idle" } | { state: "loading" } | { state: "done"; result: SnapshotResult };
 
+/** Theme provider around the whole shell, so every component can read the palette. */
 export function App({ service }: AppProps) {
+  return (
+    <ThemeProvider>
+      <AppShell service={service} />
+    </ThemeProvider>
+  );
+}
+
+function AppShell({ service }: AppProps) {
   const [entries, setEntries] = useState<SnapshotIndexEntry[] | null>(null);
   const [listError, setListError] = useState<string | null>(null);
   const [underlying, setUnderlying] = useState<Underlying>("SPX");
@@ -102,12 +113,17 @@ export function App({ service }: AppProps) {
     setPinned(null);
   };
   const pin = (f: Focus) => setPinned((p) => (sameFocus(p, f) ? null : f));
+  // Hover has one source of truth. Leaving a row clears it only if that row is still the hovered one,
+  // so a late "leave A" that arrives after "enter B" cannot wipe out B. Leaving a panel clears it.
+  const hoverStart = (f: Focus) => setHover(f);
+  const hoverEnd = (f: Focus) => setHover((h) => (sameFocus(h, f) ? null : h));
+  const hoverClear = () => setHover(null);
   const levelIds = ok ? ok.levels.map((l) => l.id) : [];
 
   return (
     <div className="app">
       <header className="header">
-        <h1>GEX levels</h1>
+        <h1>GEX Levels</h1>
         <InstrumentSelector value={underlying} onChange={changeUnderlying} />
         {entries !== null ? <DateSelector entries={dates} value={activeDate} onChange={changeDate} /> : null}
         <DataStatus loading={entries === null && listError === null ? true : load.state === "loading"} result={result} />
@@ -120,11 +136,12 @@ export function App({ service }: AppProps) {
         >
           Methodology
         </button>
+        <ThemeToggle />
       </header>
 
       {synthetic ? (
         <div className="synthetic-banner" data-testid="synthetic-banner">
-          SYNTHETIC DATA: {bannerText(sourceText)} Do not trade on it.
+          <strong>SYNTHETIC DATA</strong> {bannerText(sourceText)} Do not trade on it.
         </div>
       ) : null}
 
@@ -159,14 +176,20 @@ export function App({ service }: AppProps) {
             onNone={() => setVisibility((v) => setMany(v, levelIds, false))}
             series={series}
             onSeries={setSeries}
-            onHover={(id) => setHover(id === null ? null : { kind: "level", id })}
+            activeId={focus?.kind === "level" ? focus.id : null}
+            onHoverStart={(id) => hoverStart({ kind: "level", id })}
+            onHoverEnd={(id) => hoverEnd({ kind: "level", id })}
+            onHoverClear={hoverClear}
           />
           <div className="center">
             <LevelChart
               result={ok}
               visibility={visibility}
               activeId={focus?.kind === "level" ? focus.id : null}
-              onHover={(id) => setHover(id === null ? null : { kind: "level", id })}
+              // The v1 chart reports a leave as null; B4's chart replaces it in wave B.
+              onHover={(id) =>
+                id === null ? setHover((h) => (h?.kind === "level" ? null : h)) : hoverStart({ kind: "level", id })
+              }
               onSelect={(id) => pin({ kind: "level", id })}
             />
             <DetailsPanel result={ok} focus={focus} pinned={hover === null && pinned !== null} />
@@ -175,14 +198,18 @@ export function App({ service }: AppProps) {
             result={ok}
             series={series}
             activeStrike={focus?.kind === "strike" ? focus.strike : null}
-            onHover={(s) => setHover(s === null ? null : { kind: "strike", strike: s })}
+            onHoverStart={(s) => hoverStart({ kind: "strike", strike: s })}
+            onHoverEnd={(s) => hoverEnd({ kind: "strike", strike: s })}
+            onHoverClear={hoverClear}
             onSelect={(s) => pin({ kind: "strike", strike: s })}
           />
         </main>
       ) : null}
 
       {entries !== null && dates.length === 0 ? (
-        <p className="empty-state">No snapshots listed for {underlying}.</p>
+        <p className="empty-state" data-testid="empty-state">
+          No snapshots listed for {underlying}.
+        </p>
       ) : null}
     </div>
   );
