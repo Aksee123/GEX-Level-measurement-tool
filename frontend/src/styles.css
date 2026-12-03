@@ -120,6 +120,9 @@ select, .btn {
 .workspace > * + * { border-left: 1px solid var(--border); }
 .center { display: flex; flex-direction: column; min-width: 0; }
 .center > * + * { border-top: 1px solid var(--border); }
+/* QA fix (B7): fixed height, so showing details on hover does not shrink the chart.
+   A shrinking chart moved the price scale under the cursor and made hover flicker. Fits the 9 strike rows. */
+.center > .details { flex: 0 0 218px; overflow-y: auto; }
 .panel { background: var(--surface); padding: 8px 10px; min-width: 0; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
 .panel-head h2 { margin: 0; }

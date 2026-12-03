@@ -13,7 +13,8 @@ interface Props {
 function basisText(result: SnapshotResultOk): string {
   const b = result.basis;
   if (b.basis === null) return `missing (no ${result.instrument} observation)`;
-  return `${formatPrice(b.basis)} ${b.status === "stale" ? "(stale)" : ""}${b.futuresContract ? ` ${b.futuresContract}` : ""}`;
+  // QA fix (B7): join the parts, so an ok basis reads "35.00 ESZ6", not "35.00  ESZ6".
+  return [formatPrice(b.basis), b.status === "stale" ? "(stale)" : null, b.futuresContract].filter(Boolean).join(" ");
 }
 
 export function DetailsPanel({ result, focus, pinned }: Props) {
