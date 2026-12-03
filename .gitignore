@@ -7,3 +7,9 @@ coverage/
 .DS_Store
 # never commit vendor data or credentials
 data-private/
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/

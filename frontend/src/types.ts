@@ -311,3 +311,43 @@ export interface SnapshotService {
   listSnapshots(): Promise<SnapshotIndexEntry[]>;
   getSnapshotResult(underlying: Underlying, tradingDate: string): Promise<SnapshotResult>;
 }
+
+// ---------------------------------------------------------------------------
+// v2: market data for the price chart (served by the Python API)
+// ---------------------------------------------------------------------------
+
+export type PriceScaleKind = "futures" | "index";
+
+export interface Candle {
+  /** UTC seconds (lightweight-charts UTCTimestamp). */
+  time: number;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+}
+
+export interface CandleSeries {
+  /** "ES", "NQ", "SPX" or "NDX". */
+  symbol: string;
+  scale: PriceScaleKind;
+  /** Futures contract such as "ESZ6"; null on the index scale. */
+  contract: string | null;
+  tradingDate: string;
+  interval: "5m";
+  synthetic: boolean;
+  source: string;
+  candles: Candle[];
+}
+
+/**
+ * Candles for the chart. scale "futures" when the snapshot has a usable futures
+ * basis (ok or stale), "index" when the basis is missing. Resolves null when the
+ * series is not available; rejects only on network failure.
+ */
+export interface MarketDataService {
+  getCandles(underlying: Underlying, tradingDate: string, scale: PriceScaleKind): Promise<CandleSeries | null>;
+}
+
+/** Light and dark mode. */
+export type ThemeName = "light" | "dark";
