@@ -1,1 +1,30 @@
-[]
+[
+  {
+    "underlying": "SPX",
+    "tradingDate": "2026-12-02",
+    "path": "/fixtures/SPX_2026-12-02.json",
+    "synthetic": true,
+    "note": "normal day"
+  },
+  {
+    "underlying": "SPX",
+    "tradingDate": "2026-12-01",
+    "path": "/fixtures/SPX_2026-12-01.json",
+    "synthetic": true,
+    "note": "bad rows + stale futures"
+  },
+  {
+    "underlying": "NDX",
+    "tradingDate": "2026-12-02",
+    "path": "/fixtures/NDX_2026-12-02.json",
+    "synthetic": true,
+    "note": "normal day"
+  },
+  {
+    "underlying": "NDX",
+    "tradingDate": "2026-12-01",
+    "path": "/fixtures/NDX_2026-12-01.json",
+    "synthetic": true,
+    "note": "missing futures basis"
+  }
+]
