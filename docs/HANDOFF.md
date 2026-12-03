@@ -50,7 +50,6 @@ Both servers running, Chrome at 1600x1000: all 4 sessions, both themes, level to
 - The sign convention is an assumption. Open interest does not reveal who is long or short.
 - Flip: sticky-strike IV, Black-Scholes with continuous rates, no smile dynamics. Basis: one additive number at the snapshot; a stale basis is still applied with a warning.
 - The API caches results in memory per process (dropped when a fixture's mtime changes). No auth, no rate limit, no persistence; dev servers only, no production deployment.
-- The chart keeps its bar spacing when the window is resized, as Lightweight Charts does by default, so after a large resize the candles may not fill the width until the next session switch.
 - Desktop layout only. No live refresh, history browser or export.
 
 ### Open client questions
@@ -119,7 +118,7 @@ The 11 trial acceptance criteria from the client development plan (section 10), 
 | 8 | Levels are mapped to ES/NQ only when the required futures basis is available | Done | `futuresBasis.ts`; missing basis gives `mappedPrice: null` and an index-scale chart label; stale basis (over 30 min skew) is applied with a warning |
 | 9 | Each level can be toggled independently | Done | `visibility.ts`; UI tests; browser check: hiding one level removes exactly one line |
 | 10 | Data source, timestamp, units and assumptions are visible | Done | Header (source, snapshot time), ladder units line, Methodology panel, `docs/assumptions.md` |
-| 11 | Work is handed off within the four-hour cap | Done | About 1 hour of wall-clock time, see the time log below |
+| 11 | Work is handed off within the four-hour cap | Done | About 2 hours of wall-clock time for v1 and v2 together, see the time log below |
 
 ## Assumptions
 
@@ -190,4 +189,10 @@ Wall-clock times (UTC) from the GitHub PR history, 3 Dec 2026. Wave 1 sessions r
 | Wave 1 review and merge | 0:30 | 0:07 | Independent Python checks of engine output, browser check of UI; all merged by 10:14 |
 | Wave 2 (S5, PR #6) | 1:00 | 0:11 | PR opened 10:25 |
 | Final review, fixes, handoff (PR #7) | 0:30 | 0:10 | Banner and warning duplicates, this table |
-| **Total** | **4:00** | **about 1:05** | Well inside the cap; no work past the trial scope |
+| v1 subtotal | | about 1:05 | |
+| v2 foundation (PR #8) | 0:30 | 0:17 | Repo split, Python contract, golden files, palette, API contract, briefs; merged 10:52 |
+| Wave A (B1 to B5 in parallel, PRs #9 to #13) | 1:15 | 0:17 | All 5 PRs open by 11:09 |
+| Wave A review and merge | 0:20 | 0:03 | Golden parity run on every field, live API curl checks, browser check both themes; merged 11:12 |
+| Wave B (B6, PR #14) | 0:30 | 0:14 | PR opened 11:26 |
+| Final review and chart fixes (PR #15) | 0:15 | 0:06 | Resize keeps the visible range, uniform profile bar height |
+| **Total (v1 + v2)** | **4:00** | **about 2:02** | Inside the cap |
