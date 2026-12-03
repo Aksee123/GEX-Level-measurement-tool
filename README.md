@@ -32,6 +32,21 @@ powershell -ExecutionPolicy Bypass -File scripts\dev.ps1
 
 Then open http://localhost:5173. Add `?mock=1` to the URL to run the UI on the in-browser mock services instead of the API. If `python3` is older than 3.11, point the script at a newer one, for example `PYTHON=python3.12 scripts/dev.sh` (or `$env:PYTHON="C:\Python312\python.exe"` on Windows).
 
+**"Could not load the snapshot list"** means the browser reached the frontend but not the Python API on port 8000. Check http://127.0.0.1:8000/api/health. If it does not answer, start the backend by hand in its own terminal and read any error it prints:
+
+```powershell
+# Windows, terminal 1 (backend)
+cd backend
+py -3.12 -m venv .venv            # or: python -m venv .venv  (Python 3.11 or newer)
+.venv\Scripts\python -m pip install -e ".[dev]"
+.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+# Windows, terminal 2 (frontend)
+cd frontend
+npm ci
+npm run dev
+```
+
 Smoke test of every endpoint while the API runs:
 
 ```bash

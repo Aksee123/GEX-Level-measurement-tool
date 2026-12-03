@@ -28,6 +28,7 @@ describe("createHttpSnapshotService", () => {
   it("throws when the index request fails", async () => {
     stubFetch(async () => json({ error: { code: "X", message: "x" } }, 500));
     await expect(createHttpSnapshotService().listSnapshots()).rejects.toThrow("HTTP 500");
+    await expect(createHttpSnapshotService().listSnapshots()).rejects.toThrow("port 8000");
   });
 
   it("returns an ok body and uses baseUrl", async () => {
@@ -107,5 +108,13 @@ describe("createHttpMarketData", () => {
       throw new TypeError("Failed to fetch");
     });
     await expect(createHttpMarketData().getCandles("SPX", "2026-12-02", "futures")).rejects.toThrow("Failed to fetch");
+  });
+});
+
+describe("listSnapshots when the API is down", () => {
+  it("explains how to start the backend on a network error", async () => {
+    vi.stubGlobal("fetch", () => Promise.reject(new TypeError("Failed to fetch")));
+    await expect(createHttpSnapshotService().listSnapshots()).rejects.toThrow(/Failed to fetch.*scripts\\dev\.ps1/);
+    vi.unstubAllGlobals();
   });
 });
