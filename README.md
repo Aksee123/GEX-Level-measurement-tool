@@ -1,43 +1,83 @@
-# GEX Levels and Gamma Ladder (trial prototype)
+# GEX Levels and Gamma Ladder (trial prototype, v2)
 
-> **v2 in progress:** the engine is moving to Python + FastAPI (`backend/`) and the UI to `frontend/` with Lightweight Charts. Until B6 finishes, run the UI with `cd frontend && npm ci && npm run dev` (mock data). See `CLAUDE.md` and `docs/ARCHITECTURE.md`.
+> **SYNTHETIC DATA.** Every snapshot and every candle in this repo is generated test data (`"synthetic": true`, and a `source` text that says it is not market data). It is **not market data**, and you should not trade on it. The app shows a SYNTHETIC banner on every screen. The sign convention (calls positive, puts negative) is a **modelling assumption**. Open interest does not show real dealer positioning.
 
+The app takes an end-of-day options snapshot for SPX or NDX and computes gamma exposure (GEX) per strike with a documented formula. From that it picks the top 10 levels by absolute net GEX, the gamma flip (Black-Scholes reprice on a price grid) and the call wall. It maps each index level to ES or NQ with an additive futures basis, but only when a basis exists. The UI shows the levels as price lines on a candlestick chart with a GEX profile at the right edge, a gamma ladder, and one toggle per level. Every methodology choice a client might define differently sits in one config object (`backend/gex_engine/config.py`, `MethodologyConfig`).
 
-> **SYNTHETIC DATA.** Every snapshot in this repo is generated test data (`"synthetic": true`). It is **not market data**, and you should not trade on it. The app shows a SYNTHETIC banner on every screen. The sign convention (calls positive, puts negative) is a **modelling assumption**. It does not show real dealer positioning.
+## Stack
 
-This app takes an end-of-day options snapshot for SPX or NDX and computes gamma exposure (GEX) per strike with a documented formula. From that it picks the top 10 levels by absolute net GEX, the gamma flip (Black-Scholes reprice on a price grid) and the call wall. It then maps each index level to ES or NQ with an additive futures basis, but only when a basis exists. You get a price-axis level view, a gamma ladder on the right, and one toggle per level. Everything runs in the browser and there is no backend. Each methodology choice a client might define differently sits in a single config object (`src/config/methodology.ts`).
+| Part | Technology |
+|---|---|
+| Calculation engine | Python 3.11+, numpy, pure package `backend/gex_engine` (no I/O, no clock) |
+| API | FastAPI + uvicorn on port 8000 (`backend/app`), contract in [docs/API.md](docs/API.md) |
+| Frontend | Vite + React + TypeScript (strict) on port 5173, `/api` proxied to 8000 |
+| Chart | TradingView Lightweight Charts v5 (Apache 2.0, attribution logo kept) |
+| Tests | pytest + ruff (backend), vitest + Testing Library (frontend) |
 
 ## Run it
 
-Node 22.
+You need Python 3.11 or newer and Node 22.
+
+**macOS / Linux**, one command (creates `backend/.venv` and installs everything on the first run, Ctrl+C stops both servers):
 
 ```bash
+scripts/dev.sh
+```
+
+**Windows (PowerShell)**:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\dev.ps1
+```
+
+Then open http://localhost:5173. Add `?mock=1` to the URL to run the UI on the in-browser mock services instead of the API. If `python3` is older than 3.11, point the script at a newer one, for example `PYTHON=python3.12 scripts/dev.sh` (or `$env:PYTHON="C:\Python312\python.exe"` on Windows).
+
+Smoke test of every endpoint while the API runs:
+
+```bash
+scripts/smoke.sh
+```
+
+### Manual steps
+
+Backend (on Windows use `.venv\Scripts\activate`):
+
+```bash
+cd backend
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q && ruff check .
+uvicorn app.main:app --reload --port 8000
+```
+
+Frontend:
+
+```bash
+cd frontend
 npm ci
-```
-
-```bash
-npm run fixtures
-```
-
-```bash
+npm run typecheck && npm test && npm run build
 npm run dev
 ```
 
-```bash
-npm test
-```
+### Dev tool: chart preview
 
-`npm run fixtures` regenerates the synthetic files in `public/fixtures/`. The output is deterministic, so the committed files come out byte for byte the same. `npm run dev` serves the app at http://localhost:5173. It reads the real (synthetic) fixture data through the real service. Add `?mock=1` to the URL to use the hand-made UI mock instead.
-
-Other checks: `npm run typecheck`, `npm run build`.
+`frontend/chart-preview.html` (served at http://localhost:5173/chart-preview.html while `npm run dev` runs) is a **development tool only**. It shows the `PriceChart` component alone on MOCK data, with theme, level and profile switches, so the chart can be checked without the backend. It is not part of the app build and is not linked from the app.
 
 ## Screenshots
 
-SPX 2026-12-02, normal day (levels mapped to ES):
+SPX 2026-12-02, normal day, dark theme (levels mapped to ES, GEX profile on the right):
 
-![SPX 2026-12-02 normal day](docs/screenshots/spx-2026-12-02-normal.png)
+![SPX 2026-12-02 normal day, dark](docs/screenshots/spx-2026-12-02-normal-dark.png)
 
-NDX 2026-12-01, futures basis missing (levels stay on the NDX index scale, mapped prices are n/a):
+Same session, light theme:
+
+![SPX 2026-12-02 normal day, light](docs/screenshots/spx-2026-12-02-normal-light.png)
+
+SPX 2026-12-01, 6 bad rows rejected and the futures price 60 minutes older than the index (stale basis, still applied with a warning):
+
+![SPX 2026-12-01 stale basis](docs/screenshots/spx-2026-12-01-stale-basis.png)
+
+NDX 2026-12-01, no futures observation (basis missing: chart and levels stay on the NDX index scale, mapped prices are n/a):
 
 ![NDX 2026-12-01 missing basis](docs/screenshots/ndx-2026-12-01-missing-basis.png)
 
@@ -50,29 +90,34 @@ NDX 2026-12-01, futures basis missing (levels stay on the NDX index scale, mappe
 | NDX 2026-12-02 | normal day |
 | NDX 2026-12-01 | no futures observation (basis missing) |
 
+Candles are generated by the API for the 3 weekdays ending on the snapshot date (5-minute bars, 09:30 to 16:00 New York time). They are a seeded random walk whose last close equals the snapshot's reference price on the chosen scale. They are not market data.
+
 ## Folder map
 
 ```
-src/
-  types.ts                    shared contract
-  config/methodology.ts       every client-definable rule (sign, top N, wall, flip grid, basis skew)
-  data/                       fixture loader, CSV adapter, validation, synthetic generator
-  gex/                        formula, Black-Scholes, aggregation, ranking, call wall, gamma flip
-  mapping/futuresBasis.ts     index -> futures basis and mapping
-  services/snapshotService.ts load -> validate -> engine -> SnapshotResult (real service)
-  ui/                         components, mock service, view helpers
-  App.tsx, main.tsx           app shell; main.tsx picks real or mock (?mock=1)
-scripts/generate-fixtures.ts  writes public/fixtures/*.json
-public/fixtures/              synthetic snapshots + index.json
-tests/integration/            end-to-end checks over every fixture
-docs/                         methodology, assumptions, open questions, handoff
+backend/
+  gex_engine/        pure engine: validation, aggregation, ranking, call wall, gamma flip, basis, candles
+  app/               FastAPI service layer (fixture store, mtime cache, endpoints)
+  data/fixtures/     synthetic snapshots + index.json
+  tests/             pytest; tests/golden = v1 engine results the Python port must match
+frontend/
+  src/api/           HTTP SnapshotService and MarketDataService
+  src/ui/chart/      PriceChart (lightweight-charts), GEX profile primitive, chart model
+  src/ui/components/ header, toggles, ladder, details, methodology, warnings
+  src/ui/theme/      light/dark palette and ThemeProvider
+  src/ui/mock/       MOCK services for ?mock=1 and tests
+  src/App.tsx        app shell and data wiring; src/main.tsx picks HTTP or mock services
+  chart-preview.html dev-only chart preview (see above)
+reference/ts-engine/ v1 TypeScript engine, read-only, source of the golden files
+scripts/             dev.sh, dev.ps1 (run both servers), smoke.sh (curl every endpoint)
+docs/                architecture, API, methodology, assumptions, open questions, handoff
 ```
 
 ## Docs
 
+- [Architecture](docs/ARCHITECTURE.md) and [HTTP API](docs/API.md)
 - [Calculation methodology](docs/calculation-methodology.md)
 - [Assumptions and prototype defaults](docs/assumptions.md)
 - [Open client questions](docs/open-questions.md)
 - [Handoff report](docs/HANDOFF.md)
-- [Architecture and wave plan](docs/ARCHITECTURE.md)
 - Contributor rules: [CLAUDE.md](CLAUDE.md), session briefs in [docs/sessions/](docs/sessions/)

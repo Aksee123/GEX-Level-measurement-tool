@@ -1,18 +1,27 @@
-// OWNER: B5 (UI shell); B6 wires the HTTP services in wave B. The UI only knows SnapshotService and SnapshotResult.
-import { useEffect, useMemo, useState } from "react";
-import type { SnapshotIndexEntry, SnapshotResult, SnapshotService, Underlying } from "./types";
+// OWNER: B5 (UI shell); B6 wired the HTTP services and PriceChart in wave B.
+// The UI only knows SnapshotService, MarketDataService and SnapshotResult.
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import type {
+  CandleSeries,
+  MarketDataService,
+  PriceScaleKind,
+  SnapshotIndexEntry,
+  SnapshotResult,
+  SnapshotService,
+  Underlying,
+} from "./types";
+import { PriceChart } from "./ui/chart/PriceChart";
 import { DataStatus } from "./ui/components/DataStatus";
 import { DateSelector } from "./ui/components/DateSelector";
 import { DetailsPanel } from "./ui/components/DetailsPanel";
 import { GammaLadder } from "./ui/components/GammaLadder";
 import { InstrumentSelector } from "./ui/components/InstrumentSelector";
-import { LevelChart } from "./ui/components/LevelChart";
 import { LevelToggles, type SeriesVisibility } from "./ui/components/LevelToggles";
 import { MethodologyPanel } from "./ui/components/MethodologyPanel";
 import { ThemeToggle } from "./ui/components/ThemeToggle";
 import { WarningStrip } from "./ui/components/WarningStrip";
 import { sameFocus, type Focus } from "./ui/focus";
-import { ThemeProvider } from "./ui/theme/ThemeProvider";
+import { ThemeProvider, useTheme } from "./ui/theme/ThemeProvider";
 import { setMany, toggleOne, type Visibility } from "./ui/visibility";
 
 /** "<source>. Not market data." without repeating the phrase when the source already says it. */
@@ -23,20 +32,48 @@ export function bannerText(source: string): string {
 
 interface AppProps {
   service: SnapshotService;
+  marketData: MarketDataService;
 }
 
 type Load = { state: "idle" } | { state: "loading" } | { state: "done"; result: SnapshotResult };
 
+/** Candles for one (underlying, date, scale) key. A result for another key is stale and ignored. */
+interface CandleLoad {
+  key: string;
+  candles: CandleSeries | null;
+  error: string | null;
+}
+
+function candleKey(underlying: Underlying, tradingDate: string, scale: PriceScaleKind): string {
+  return `${underlying}|${tradingDate}|${scale}`;
+}
+
+const chartArea: CSSProperties = { position: "relative", flex: "1 1 auto", minHeight: 480 };
+const chartNote: CSSProperties = {
+  position: "absolute",
+  inset: 0,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  color: "var(--text-muted)",
+  fontFamily: "var(--font-mono)",
+  fontSize: 12,
+};
+
+const leftCol: CSSProperties = { display: "flex", flexDirection: "column", background: "var(--surface)", minWidth: 0 };
+const candleError: CSSProperties = { position: "absolute", left: 8, bottom: 8, zIndex: 4 };
+
 /** Theme provider around the whole shell, so every component can read the palette. */
-export function App({ service }: AppProps) {
+export function App({ service, marketData }: AppProps) {
   return (
     <ThemeProvider>
-      <AppShell service={service} />
+      <AppShell service={service} marketData={marketData} />
     </ThemeProvider>
   );
 }
 
-function AppShell({ service }: AppProps) {
+function AppShell({ service, marketData }: AppProps) {
+  const { theme } = useTheme();
   const [entries, setEntries] = useState<SnapshotIndexEntry[] | null>(null);
   const [listError, setListError] = useState<string | null>(null);
   const [underlying, setUnderlying] = useState<Underlying>("SPX");
@@ -47,6 +84,8 @@ function AppShell({ service }: AppProps) {
   const [hover, setHover] = useState<Focus>(null);
   const [pinned, setPinned] = useState<Focus>(null);
   const [showMethodology, setShowMethodology] = useState(false);
+  const [showProfile, setShowProfile] = useState(true);
+  const [candleLoad, setCandleLoad] = useState<CandleLoad | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -97,6 +136,30 @@ function AppShell({ service }: AppProps) {
 
   const result = load.state === "done" ? load.result : null;
   const ok = result?.status === "ok" ? result : null;
+
+  // Candles follow the loaded snapshot: futures scale when a basis exists (ok or stale), index otherwise.
+  const candleUnderlying = ok?.underlying ?? null;
+  const candleDate = ok?.metadata.tradingDate ?? null;
+  const candleScale: PriceScaleKind = ok !== null && ok.basis.basis !== null ? "futures" : "index";
+  const wantedKey =
+    candleUnderlying !== null && candleDate !== null ? candleKey(candleUnderlying, candleDate, candleScale) : null;
+
+  useEffect(() => {
+    if (candleUnderlying === null || candleDate === null) return;
+    const key = candleKey(candleUnderlying, candleDate, candleScale);
+    let alive = true;
+    marketData.getCandles(candleUnderlying, candleDate, candleScale).then(
+      (candles) => alive && setCandleLoad({ key, candles, error: null }),
+      (err: unknown) =>
+        alive && setCandleLoad({ key, candles: null, error: err instanceof Error ? err.message : String(err) }),
+    );
+    // A response that arrives after the user moved on is dropped here and by the key check below.
+    return () => {
+      alive = false;
+    };
+  }, [marketData, candleUnderlying, candleDate, candleScale]);
+
+  const candles = candleLoad !== null && candleLoad.key === wantedKey ? candleLoad : null;
   const focus = hover ?? pinned;
   const synthetic = ok ? ok.metadata.synthetic : (activeEntry?.synthetic ?? false);
   const sourceText = ok ? ok.metadata.dataSource : "flagged synthetic in the snapshot index";
@@ -168,30 +231,60 @@ function AppShell({ service }: AppProps) {
 
       {ok ? (
         <main className="workspace">
-          <LevelToggles
-            result={ok}
-            visibility={visibility}
-            onToggle={(id) => setVisibility((v) => toggleOne(v, id))}
-            onAll={() => setVisibility((v) => setMany(v, levelIds, true))}
-            onNone={() => setVisibility((v) => setMany(v, levelIds, false))}
-            series={series}
-            onSeries={setSeries}
-            activeId={focus?.kind === "level" ? focus.id : null}
-            onHoverStart={(id) => hoverStart({ kind: "level", id })}
-            onHoverEnd={(id) => hoverEnd({ kind: "level", id })}
-            onHoverClear={hoverClear}
-          />
-          <div className="center">
-            <LevelChart
+          <div className="left-col" style={leftCol}>
+            <LevelToggles
               result={ok}
               visibility={visibility}
+              onToggle={(id) => setVisibility((v) => toggleOne(v, id))}
+              onAll={() => setVisibility((v) => setMany(v, levelIds, true))}
+              onNone={() => setVisibility((v) => setMany(v, levelIds, false))}
+              series={series}
+              onSeries={setSeries}
               activeId={focus?.kind === "level" ? focus.id : null}
-              // The v1 chart reports a leave as null; B4's chart replaces it in wave B.
-              onHover={(id) =>
-                id === null ? setHover((h) => (h?.kind === "level" ? null : h)) : hoverStart({ kind: "level", id })
-              }
-              onSelect={(id) => pin({ kind: "level", id })}
+              onHoverStart={(id) => hoverStart({ kind: "level", id })}
+              onHoverEnd={(id) => hoverEnd({ kind: "level", id })}
+              onHoverClear={hoverClear}
             />
+            <section className="panel" aria-label="Chart series">
+              <h2>Chart series</h2>
+              <label className="toggle-row">
+                <input
+                  type="checkbox"
+                  checked={showProfile}
+                  onChange={() => setShowProfile((v) => !v)}
+                  data-testid="series-profile"
+                />
+                <span>GEX profile on chart</span>
+              </label>
+            </section>
+          </div>
+          <div className="center">
+            <div className="chart-area" style={chartArea}>
+              {candles === null ? (
+                <div className="chart-loading" style={chartNote} data-testid="candles-loading" role="status">
+                  Loading candles...
+                </div>
+              ) : (
+                <PriceChart
+                  result={ok}
+                  candles={candles.candles}
+                  visibility={visibility}
+                  showProfile={showProfile}
+                  theme={theme}
+                  activeId={focus?.kind === "level" ? focus.id : null}
+                  // The chart reports a leave as null: clear only a level hover, never a ladder hover.
+                  onHover={(id) =>
+                    id === null ? setHover((h) => (h?.kind === "level" ? null : h)) : hoverStart({ kind: "level", id })
+                  }
+                  onSelect={(id) => pin({ kind: "level", id })}
+                />
+              )}
+              {candles?.error ? (
+                <div className="status status-error" role="alert" data-testid="candles-error" style={candleError}>
+                  Could not load candles: {candles.error}
+                </div>
+              ) : null}
+            </div>
             <DetailsPanel result={ok} focus={focus} pinned={hover === null && pinned !== null} />
           </div>
           <GammaLadder

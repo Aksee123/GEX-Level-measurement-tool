@@ -35,7 +35,7 @@ h2 {
 }
 
 /* Every number in the mono font with fixed-width digits. */
-.num, td, select, .tick, .lvl-label, .ref-text { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.num, td, select { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .muted { color: var(--text-muted); }
 .faint { color: var(--text-faint); }
 .small { font-size: 11px; }
@@ -146,36 +146,6 @@ select, .btn {
 .tag-gamma_flip { color: var(--flip); }
 .tag-call_wall { color: var(--wall); }
 .btn-row { display: flex; gap: 6px; margin-bottom: 14px; }
-
-/* -------------------------------- v1 SVG chart (replaced by B4 in wave B) */
-.chart svg { display: block; }
-.axis { stroke: var(--border); }
-.grid { stroke: var(--grid); }
-.tick { fill: var(--text-muted); font-size: 11px; }
-.axis-title { fill: var(--text-muted); font-size: 11px; font-weight: 600; }
-.axis-title.warn { fill: var(--negative); }
-.ref-line { stroke: var(--reference); stroke-dasharray: 1 4; }
-.ref-marker { fill: var(--reference); }
-.ref-text { fill: var(--reference); font-size: 11px; }
-line.lvl { stroke-width: 1; }
-line.lvl-pos { stroke: var(--positive); }
-line.lvl-neg { stroke: var(--negative); }
-line.lvl-flip { stroke: var(--flip); stroke-dasharray: 6 4; stroke-width: 1.5; }
-line.lvl-wall { stroke: var(--wall); stroke-width: 2; }
-text.lvl-tag { font-size: 11px; font-weight: 600; }
-/* Knock-out in the surface colour so a line behind a label does not strike it out. */
-text.lvl-tag, .lvl-label, .ref-text { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
-text.lvl-pos { fill: var(--positive); }
-text.lvl-neg { fill: var(--negative); }
-text.lvl-flip { fill: var(--flip); }
-text.lvl-wall { fill: var(--wall); }
-.lvl-label { fill: var(--text); font-size: 11px; }
-.leader { stroke: var(--text-faint); stroke-width: 0.75; }
-.hit { stroke: transparent; stroke-width: 10; cursor: pointer; }
-.lvl-group.active line.lvl { stroke-width: 2.5; }
-.lvl-group text { cursor: pointer; }
-.lvl-group.active .lvl-label { fill: var(--accent); }
-.empty { fill: var(--text-muted); font-size: 13px; }
 
 /* ------------------------------------------------------------- ladder */
 /* Rows run edge to edge; only the title and note are inset. */
