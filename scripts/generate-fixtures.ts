@@ -13,19 +13,22 @@ import {
   serializeSnapshot,
 } from "../src/data/synthetic/generateSnapshot";
 import { gexPerOnePct } from "../src/gex/formula";
+import { validateSnapshot } from "../src/data/validation/validateSnapshot";
 
-/** Signed GEX at spot (calls +, puts -), summed over the rows that look valid. Sanity print only. */
-function signedGexAtSpot(file: SnapshotFile): number {
+/**
+ * Signed GEX (calls +, puts -) over the records that pass validateSnapshot, so the
+ * printed number matches what the app computes (rejected and duplicate rows excluded).
+ * Sanity print only.
+ */
+function signedGexValidated(file: SnapshotFile): { gex: number; rejected: number } {
+  const outcome = validateSnapshot(file);
+  if (!outcome.ok) return { gex: Number.NaN, rejected: file.options.length };
   let total = 0;
-  for (const r of file.options) {
-    const { gamma, openInterest, strike, optionType } = r;
-    if (typeof gamma !== "number" || typeof openInterest !== "number" || openInterest < 0) continue;
-    if (typeof strike !== "number" || strike <= 0) continue;
-    if (optionType !== "call" && optionType !== "put") continue;
-    const g = gexPerOnePct(gamma, openInterest, file.defaultMultiplier, file.underlyingPrice);
-    total += optionType === "call" ? g : -g;
+  for (const r of outcome.snapshot.records) {
+    const g = gexPerOnePct(r.gamma, r.openInterest, r.multiplier, r.underlyingPrice);
+    total += r.optionType === "call" ? g : -g;
   }
-  return total;
+  return { gex: total, rejected: outcome.snapshot.rejectedCount };
 }
 
 function main(): void {
@@ -50,14 +53,15 @@ function main(): void {
 
     const expirations = new Set(file.options.map((r) => String(r.expiration))).size;
     const strikes = new Set(file.options.map((r) => String(r.strike))).size;
-    const gex = signedGexAtSpot(file);
+    const { gex, rejected } = signedGexValidated(file);
     console.log(
       [
         name.padEnd(20),
         `rows=${file.options.length}`,
         `expirations=${expirations}`,
         `strikes=${strikes}`,
-        `netGEX@spot=${(gex / 1e9).toFixed(3)}bn USD/1%`,
+        `rejected=${rejected}`,
+        `netGEX@spot=${(gex / 1e9).toFixed(3)}bn USD/1% (validated rows)`,
         `futures=${file.futures ? `${file.futures.contract}@${file.futures.price} ${file.futures.timestamp}` : "null"}`,
         `size=${(text.length / 1024).toFixed(0)}KB`,
       ].join("  "),
