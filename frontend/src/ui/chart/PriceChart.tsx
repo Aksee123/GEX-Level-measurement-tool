@@ -10,6 +10,7 @@ import {
   LineStyle,
   createChart,
   type AutoscaleInfo,
+  type BarPrice,
   type CandlestickData,
   type DeepPartial,
   type IChartApi,
@@ -32,10 +33,12 @@ import {
   diffLines,
   formatNyTick,
   formatNyTime,
+  labelBands,
   levelLineSpecs,
   nearestLevel,
   referenceLineSpec,
   sessionWhitespaceTimes,
+  ticksUnderLabels,
   type LineDash,
   type LineSpec,
 } from "./chartModel";
@@ -151,6 +154,15 @@ export function PriceChart(props: PriceChartProps) {
   const linesRef = useRef(new Map<string, { line: IPriceLine; spec: LineSpec }>());
   const hoveredRef = useRef<string | null>(null);
   const readoutRef = useRef<HTMLSpanElement | null>(null);
+  // Blank the grey scale numbers that would sit under a level label (QA-3).
+  const tickFormatRef = useRef((prices: BarPrice[]): string[] => {
+    const text = prices.map((p) => p.toFixed(2));
+    const s = seriesRef.current;
+    if (!s) return text;
+    const bands = labelBands([...linesRef.current.values()].map((l) => s.priceToCoordinate(l.spec.price) ?? Number.NaN));
+    const hide = ticksUnderLabels(prices.map((p) => s.priceToCoordinate(p)), bands);
+    return text.map((t, i) => (hide[i] ? "" : t));
+  });
   // Latest props for chart callbacks, which are subscribed once.
   const themeRef = useRef(theme);
   themeRef.current = theme;
@@ -168,7 +180,10 @@ export function PriceChart(props: PriceChartProps) {
       ...chartOptions(p),
       autoSize: true,
       crosshair: { ...chartOptions(p).crosshair, mode: CrosshairMode.Normal },
-      localization: { timeFormatter: (time: Time) => formatNyTime(Number(time)) },
+      localization: {
+        timeFormatter: (time: Time) => formatNyTime(Number(time)),
+        tickmarksPriceFormatter: (prices: BarPrice[]) => tickFormatRef.current(prices),
+      },
       timeScale: {
         ...chartOptions(p).timeScale,
         timeVisible: true,
@@ -271,6 +286,13 @@ export function PriceChart(props: PriceChartProps) {
     }
     for (const spec of diff.add) {
       lines.set(spec.id, { line: series.createPriceLine(lineOptions(spec)), spec });
+    }
+    // The library caches tick labels until the scale changes: hand it a new formatter
+    // function when lines are added or removed, so blanked ticks follow the labels.
+    if (diff.add.length > 0 || diff.remove.length > 0) {
+      chartRef.current?.applyOptions({
+        localization: { tickmarksPriceFormatter: (prices: BarPrice[]) => tickFormatRef.current(prices) },
+      });
     }
     // For end-to-end tests: which price lines exist right now (the canvas cannot be inspected).
     if (containerRef.current) containerRef.current.dataset.levelLines = [...lines.keys()].sort().join(",");

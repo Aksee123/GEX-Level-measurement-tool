@@ -269,3 +269,53 @@ export function sessionWhitespaceTimes(snapshotTime: string, bars = 78, stepSeco
   for (let i = bars; i >= 1; i--) out.push(end - i * stepSeconds);
   return out;
 }
+
+// ---------------------------------------------------------------------------
+// Price-scale ticks under level labels
+// ---------------------------------------------------------------------------
+
+/** Height of one price-line label on the axis, in px (11 px font plus padding). */
+export const AXIS_LABEL_HEIGHT_PX = 16;
+
+/**
+ * Pixel bands on the price axis that level labels may cover. Lightweight Charts
+ * moves the labels of close lines apart so they do not overlap, and a moved
+ * label can push its neighbours further. We do not copy its exact layout;
+ * instead each label gets the widest place it could take: from where a
+ * backward push-up pass would put it to where a forward push-down pass would
+ * put it. Overlapping places are merged. This can blank a tick too many, never
+ * one too few. Returns [top, bottom] bands, ascending.
+ */
+export function labelBands(lineYs: readonly number[], labelHeight = AXIS_LABEL_HEIGHT_PX): Array<[number, number]> {
+  const ys = [...lineYs].filter(Number.isFinite).sort((a, b) => a - b);
+  const n = ys.length;
+  if (n === 0) return [];
+  const down: number[] = new Array<number>(n);
+  const up: number[] = new Array<number>(n);
+  for (let i = 0; i < n; i++) down[i] = i === 0 ? ys[0]! : Math.max(ys[i]!, down[i - 1]! + labelHeight);
+  for (let i = n - 1; i >= 0; i--) up[i] = i === n - 1 ? ys[n - 1]! : Math.min(ys[i]!, up[i + 1]! - labelHeight);
+  const half = labelHeight / 2;
+  const bands: Array<[number, number]> = [];
+  for (let i = 0; i < n; i++) {
+    const top = Math.min(up[i]!, ys[i]!) - half;
+    const bottom = Math.max(down[i]!, ys[i]!) + half;
+    const last = bands[bands.length - 1];
+    if (last && top <= last[1]) last[1] = Math.max(last[1], bottom);
+    else bands.push([top, bottom]);
+  }
+  return bands;
+}
+
+/**
+ * True for each tick whose own label (labelHeight tall, centred on the tick)
+ * would touch a level-label band. Those tick numbers are blanked so a grey
+ * scale number is never drawn half-hidden behind a coloured level label.
+ */
+export function ticksUnderLabels(
+  tickYs: ReadonlyArray<number | null>,
+  bands: ReadonlyArray<[number, number]>,
+  labelHeight = AXIS_LABEL_HEIGHT_PX,
+): boolean[] {
+  const half = labelHeight / 2;
+  return tickYs.map((y) => y !== null && bands.some(([top, bottom]) => y + half > top && y - half < bottom));
+}
