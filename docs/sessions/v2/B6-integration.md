@@ -18,3 +18,11 @@
 ## Done when
 
 Backend `pytest -q` (no skips left) and `ruff check .`, frontend `npm run typecheck && npm test && npm run build`, both servers run with one command, PR `B6: integrate Python API and price chart` open.
+
+## Reviewer follow-ups from wave A (small, do after the tasks above)
+
+You may also edit `frontend/src/ui/chart/gexProfilePrimitive.ts` for item 1.
+
+1. The GEX profile primitive uses `zOrder: "bottom"`, so vertical grid lines cut through the bars. Use `"normal"` (bars over the grid, under the candles is fine) and check it in both themes.
+2. Keep `chart-preview.html` as a dev tool, but say so in the README.
+3. With real fixtures, confirm the chart's autoscale shows all visible levels and the candles together (SPX levels span about 5,900 to 6,135; candles sit near 6,035).
