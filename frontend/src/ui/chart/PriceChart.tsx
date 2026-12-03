@@ -23,6 +23,7 @@ import {
 } from "lightweight-charts";
 import { useEffect, useRef, type CSSProperties } from "react";
 import type { CandleSeries, SnapshotResultOk, ThemeName } from "../../types";
+import { formatPrice } from "../format";
 import { referencePrice, usesFuturesScale } from "../levels";
 import { FONT_MONO, PALETTES, type Palette } from "../theme/palette";
 import type { Visibility } from "../visibility";
@@ -87,7 +88,10 @@ function chartOptions(p: Palette): DeepPartial<TimeChartOptions> {
     timeScale: { borderColor: p.border },
     crosshair: {
       vertLine: { color: p.textFaint, labelBackgroundColor: p.surfaceAlt },
-      horzLine: { color: p.textFaint, labelBackgroundColor: p.surfaceAlt },
+      // No crosshair price label on the axis: it was drawn over the level labels
+      // (#1 6,025.00 etc.) and hid their numbers. The cursor price is shown in
+      // the legend instead (see readoutRef).
+      horzLine: { color: p.textFaint, labelBackgroundColor: p.surfaceAlt, labelVisible: false },
     },
   };
 }
@@ -146,6 +150,7 @@ export function PriceChart(props: PriceChartProps) {
   const primitiveRef = useRef<GexProfilePrimitive | null>(null);
   const linesRef = useRef(new Map<string, { line: IPriceLine; spec: LineSpec }>());
   const hoveredRef = useRef<string | null>(null);
+  const readoutRef = useRef<HTMLSpanElement | null>(null);
   // Latest props for chart callbacks, which are subscribed once.
   const themeRef = useRef(theme);
   themeRef.current = theme;
@@ -193,12 +198,18 @@ export function PriceChart(props: PriceChartProps) {
       hoveredRef.current = id;
       onHoverRef.current(id);
     };
+    const showCursor = (text: string) => {
+      if (readoutRef.current) readoutRef.current.textContent = text;
+    };
     const onMove = (param: MouseEventParams<Time>) => {
       const y = param.point?.y;
       if (y === undefined) {
         setHovered(null);
+        showCursor("");
         return;
       }
+      const price = series.coordinateToPrice(y);
+      showCursor(price === null ? "" : `Cursor ${formatPrice(price)}`);
       const candidates = [...lines.values()]
         .filter((l) => l.spec.hoverable)
         .map((l) => ({ id: l.spec.id, y: series.priceToCoordinate(l.spec.price) }));
@@ -261,6 +272,8 @@ export function PriceChart(props: PriceChartProps) {
     for (const spec of diff.add) {
       lines.set(spec.id, { line: series.createPriceLine(lineOptions(spec)), spec });
     }
+    // For end-to-end tests: which price lines exist right now (the canvas cannot be inspected).
+    if (containerRef.current) containerRef.current.dataset.levelLines = [...lines.keys()].sort().join(",");
   }, [result, visibility, palette, activeId]);
 
   // GEX profile.
@@ -318,6 +331,7 @@ export function PriceChart(props: PriceChartProps) {
         {candles?.contract ? <span>{candles.contract}</span> : null}
         <span>{legendScale(result)}</span>
         {synthetic ? <span style={tag}>SYNTHETIC</span> : null}
+        <span ref={readoutRef} data-testid="cursor-readout" style={{ color: palette.text }} />
       </div>
       {candles === null ? (
         <div className="price-chart-empty" style={empty}>

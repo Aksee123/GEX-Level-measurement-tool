@@ -42,6 +42,7 @@ cd frontend
 npm ci
 npm run typecheck && npm test
 npm run dev          # http://localhost:5173, /api is proxied to :8000
+npx playwright install chromium && npm run e2e   # end-to-end, starts both servers
 ```
 
 ## File ownership (most important rule)
@@ -57,6 +58,7 @@ Only edit files your brief says you own. Other sessions are editing the other fi
 | `frontend/src/ui/chart/**`, `frontend/src/api/**`, `frontend/src/ui/mock/mockCandles.ts` | B4 chart + HTTP client |
 | `frontend/src/styles.css`, `frontend/src/ui/theme/**` (not `palette.ts`), `frontend/src/App.tsx`, `frontend/src/App.test.tsx`, `frontend/src/ui/components/**`, `frontend/index.html` | B5 theme + UI shell |
 | `frontend/src/main.tsx`, wiring in `App.tsx`, `README.md`, `docs/HANDOFF.md`, `docs/assumptions.md`, root dev scripts | B6 integration (wave B only) |
+| `frontend/e2e/**`, `backend/tests/test_qa_*.py`, `docs/QA-REPORT.md`, small listed bug fixes anywhere | B7 QA (runs alone, last) |
 
 If you need a contract change, **do not edit the frozen file**. Work around it locally and describe the change under "Contract changes requested" in the PR. Do not install packages; ask in the PR.
 
@@ -78,7 +80,7 @@ If you need a contract change, **do not edit the frozen file**. Work around it l
 
 ## Git and PR workflow
 
-1. Branch from fresh `main`. Names: `b1-engine-core`, `b2-flip-basis-candles`, `b3-api`, `b4-chart`, `b5-theme`, `b6-integration`.
+1. Branch from fresh `main`. Names: `b1-engine-core`, `b2-flip-basis-candles`, `b3-api`, `b4-chart`, `b5-theme`, `b6-integration`, `b7-qa`.
 2. Before the PR: backend `pytest -q && ruff check .`, frontend `npm run typecheck && npm test`, for whatever side you touched.
 3. Push only your branch: `git push -u origin <branch>`. Never push to `main`.
 4. Open one PR to `main` with `gh pr create`, template filled in. Do not merge it. The reviewer merges.

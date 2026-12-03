@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
-import type { MouseEventHandler, Time } from "lightweight-charts";
+import { act, cleanup, render, screen } from "@testing-library/react";
+import type { MouseEventHandler, MouseEventParams, Time } from "lightweight-charts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CandleSeries } from "../../types";
 import { PALETTES } from "../theme/palette";
@@ -32,6 +32,7 @@ function makeFakes() {
     attachPrimitive: vi.fn(),
     // y = 1000 - price, so 1 price unit = 1 px.
     priceToCoordinate: vi.fn((p: number) => 1000 - p),
+    coordinateToPrice: vi.fn((y: number) => 1000 - y),
     createPriceLine: vi.fn((options: Record<string, unknown>): FakeLine => ({ options, applyOptions: vi.fn() })),
     removePriceLine: vi.fn(),
   };
@@ -97,6 +98,25 @@ beforeEach(installFakes);
 afterEach(cleanup);
 
 describe("PriceChart", () => {
+  it("hides the crosshair price label on the axis and shows the cursor price in the legend", () => {
+    const { getByTestId } = render(<PriceChart {...props()} />);
+    const opts = fake.createChart.mock.calls[0]![1] as { crosshair: { horzLine: { labelVisible: boolean } } };
+    // The axis label was drawn over the level labels and hid their numbers.
+    expect(opts.crosshair.horzLine.labelVisible).toBe(false);
+    act(() => fake.handlers.crosshair!({ point: { x: 10, y: 1000 - 123.5 } } as MouseEventParams<Time>));
+    expect(getByTestId("cursor-readout").textContent).toBe("Cursor 123.50");
+    act(() => fake.handlers.crosshair!({} as MouseEventParams<Time>));
+    expect(getByTestId("cursor-readout").textContent).toBe("");
+  });
+
+  it("records the current price lines on the chart element for end-to-end tests", () => {
+    const { getByTestId, rerender } = render(<PriceChart {...props()} />);
+    const canvas = getByTestId("price-chart").querySelector(".price-chart-canvas") as HTMLElement;
+    expect(canvas.dataset.levelLines!.split(",")).toHaveLength(5);
+    rerender(<PriceChart {...props()} visibility={{ gamma_flip: false }} />);
+    expect(canvas.dataset.levelLines).not.toContain("gamma_flip");
+  });
+
   it("creates one price line per visible level plus the reference line", () => {
     render(<PriceChart {...props()} />);
     expect(fake.createChart).toHaveBeenCalledTimes(1);
