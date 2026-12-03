@@ -65,3 +65,13 @@ Also run `npm run build` and fix anything that breaks the production build.
 - `npm run typecheck && npm test && npm run build` pass.
 - `npm run dev` shows real (synthetic) fixture data, and `?mock=1` still shows the mock.
 - PR `S5: integration, e2e checks, handoff docs` is open.
+
+## Task 6: reviewer follow-ups from wave 1 (do after Tasks 1 to 4)
+
+For these items only, S5 may also edit `src/ui/components/LevelChart.tsx`, `src/ui/components/*.tsx` header layout, `src/styles.css`, `index.html` and `scripts/generate-fixtures.ts`.
+
+1. **Label collision in `LevelChart`.** With the real fixtures the top strikes are only 5 points apart (SPX) or 25 points apart (NDX), and the call wall can share a strike with a top level. Lines can stay at their true price, but **labels must not overlap**: sort visible labels by y and push each one down so it is at least one label height below the previous one (simple greedy pass, then shift the whole group back up if it leaves the plot). When a label moves, draw a short thin leader from the label to its line. Also keep the "Ref close" label clear of level labels. Add a test with two levels 1 point apart: their label y positions differ by at least the label height.
+2. **Header:** the Methodology button wraps to a second line at 1440 px. Keep the header on one line at 1280 px and wider.
+3. **Favicon 404:** add a small inline SVG favicon in `index.html` (warm color, no emoji).
+4. **Generator summary print** (`scripts/generate-fixtures.ts`): compute the printed net GEX from `validateSnapshot` records, so SPX 12-01 prints 19.827bn, not 18.801bn.
+5. Take two screenshots with real fixture data (SPX 12-02 normal, NDX 12-01 missing basis) and put them in `docs/screenshots/` for the README.
