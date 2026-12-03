@@ -124,7 +124,11 @@ export interface ProfileGeometry {
   paneHeight: number;
   /** Longest bar as a fraction of pane width. */
   maxWidthFraction: number;
-  /** Bar height as a fraction of the pixel gap to the nearest neighbouring strike. */
+  /**
+   * Bar height as a fraction of the SMALLEST pixel gap between any two adjacent
+   * strikes. One height for every bar, so wider strike spacing far from spot
+   * (25 points instead of 5) does not make those bars look heavier.
+   */
   heightFraction: number;
 }
 
@@ -147,18 +151,20 @@ export function profileBars(
   const maxAbs = ladder.reduce((m, row) => Math.max(m, Math.abs(row.netGex)), 0);
   if (maxAbs === 0 || geometry.paneWidth <= 0) return [];
   const ys = ladder.map((row) => priceToY(row.strike + (basis ?? 0)));
+  let minGap = Infinity;
+  for (let i = 1; i < ys.length; i++) {
+    const a = ys[i - 1];
+    const b = ys[i];
+    if (a === null || a === undefined || b === null || b === undefined) continue;
+    const g = Math.abs(b - a);
+    if (g > 0 && g < minGap) minGap = g;
+  }
+  const height = Math.max(1, Number.isFinite(minGap) ? minGap * geometry.heightFraction : 0);
   const bars: ProfileBar[] = [];
   for (let i = 0; i < ladder.length; i++) {
     const row = ladder[i]!;
     const y = ys[i];
     if (y === null || y === undefined || row.netGex === 0) continue;
-    const gaps: number[] = [];
-    const below = ys[i - 1];
-    const above = ys[i + 1];
-    if (below !== null && below !== undefined) gaps.push(Math.abs(y - below));
-    if (above !== null && above !== undefined) gaps.push(Math.abs(above - y));
-    const gap = gaps.length > 0 ? Math.min(...gaps) : 0;
-    const height = Math.max(1, gap * geometry.heightFraction);
     if (y + height / 2 < 0 || y - height / 2 > geometry.paneHeight) continue;
     const width = (Math.abs(row.netGex) / maxAbs) * geometry.maxWidthFraction * geometry.paneWidth;
     bars.push({ strike: row.strike, y, height, x: geometry.paneWidth - width, width, positive: row.netGex > 0 });

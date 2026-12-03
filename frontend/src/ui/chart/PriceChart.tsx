@@ -168,6 +168,8 @@ export function PriceChart(props: PriceChartProps) {
         ...chartOptions(p).timeScale,
         timeVisible: true,
         secondsVisible: false,
+        // Keep the same sessions in view when the window is resized, so the candles stretch to the new width.
+        lockVisibleTimeRangeOnResize: true,
         tickMarkFormatter: (time: Time, tickMarkType: number) => formatNyTick(Number(time), tickMarkType),
       },
     });

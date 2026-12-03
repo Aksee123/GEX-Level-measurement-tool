@@ -132,6 +132,15 @@ describe("profileBars", () => {
     expect(offPane).toEqual([]);
   });
 
+  it("gives every bar the same height, set by the smallest strike gap", () => {
+    // strikes 100, 105, 130 at y = 200 - price: gaps 5 px and 25 px -> height 5 * 0.7 = 3.5 for all bars.
+    const uneven: StrikeExposure[] = [100, 105, 130].map((strike) => ({
+      strike, callGex: 10, putGex: 0, netGex: 10, totalAbsoluteGex: 10, callOpenInterest: 0, putOpenInterest: 0,
+    }));
+    const bars = profileBars(uneven, null, (p) => 200 - p, geometry);
+    expect(bars.map((b) => b.height)).toEqual([3.5, 3.5, 3.5]);
+  });
+
   it("uses at least 1 px height with no neighbour", () => {
     const bars = profileBars([ladder[1]!], null, () => 50, geometry);
     expect(bars[0]!.height).toBe(1);
