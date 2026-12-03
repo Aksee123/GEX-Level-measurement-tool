@@ -1,7 +1,6 @@
-// OWNER: S2 (engine). Replace the stub body. Keep the exported signature.
+// OWNER: S2 (engine). Pure: no I/O, no clock.
 import type { CallWallResult, StrikeExposure } from "../types";
 import type { MethodologyConfig } from "../config/methodology";
-import { notImplemented } from "../notImplemented";
 
 /**
  * Call wall by cfg.callWall.method:
@@ -10,7 +9,20 @@ import { notImplemented } from "../notImplemented";
  * Never mix the two. Tie-break: lower strike. Returns null when all values are 0.
  */
 export function findCallWall(ladder: StrikeExposure[], cfg: MethodologyConfig): CallWallResult | null {
-  void ladder;
-  void cfg;
-  return notImplemented("S2", "findCallWall");
+  const method = cfg.callWall.method;
+  const valueOf = (s: StrikeExposure): number => (method === "call_gex" ? s.callGex : s.callOpenInterest);
+
+  let best: StrikeExposure | null = null;
+  for (const s of ladder) {
+    const v = valueOf(s);
+    if (!Number.isFinite(v) || v <= 0) continue;
+    if (best === null) {
+      best = s;
+      continue;
+    }
+    const bv = valueOf(best);
+    if (v > bv || (v === bv && s.strike < best.strike)) best = s;
+  }
+
+  return best === null ? null : { strike: best.strike, value: valueOf(best), method };
 }
