@@ -11,7 +11,9 @@ import {
   levelLineSpecs,
   levelTitle,
   nearestLevel,
+  labelBands,
   profileBars,
+  ticksUnderLabels,
   referenceLineSpec,
   sessionWhitespaceTimes,
   type LineSpec,
@@ -205,5 +207,35 @@ describe("sessionWhitespaceTimes", () => {
   });
   it("returns nothing for a bad timestamp", () => {
     expect(sessionWhitespaceTimes("not a time")).toEqual([]);
+  });
+});
+
+describe("labelBands and ticksUnderLabels (QA-3)", () => {
+  it("keeps a lone label one label tall, centred on its line", () => {
+    expect(labelBands([100])).toEqual([[92, 108]]);
+  });
+
+  it("covers every place a stacked label can be pushed to", () => {
+    // lines 100, 104, 108; push-down pass 100, 116, 132; push-up pass 76, 92, 108.
+    // label places: [68, 108], [84, 124], [100, 140] -> merged [68, 140]
+    expect(labelBands([108, 100, 104])).toEqual([[68, 140]]);
+  });
+
+  it("joins a chain where pushed labels reach the next line (the #9 / 5,980 case)", () => {
+    // 4 labels at 100..112 push down to 148; a line at 150 is 38 px below the first
+    // line but its label would collide, so it joins the band.
+    const bands = labelBands([100, 104, 108, 112, 150]);
+    expect(bands).toHaveLength(1);
+    expect(bands[0]![1]).toBeGreaterThanOrEqual(150 + 8);
+  });
+
+  it("keeps far-apart labels as separate bands", () => {
+    expect(labelBands([100, 200])).toEqual([[92, 108], [192, 208]]);
+  });
+
+  it("blanks only ticks whose own label would touch a band", () => {
+    const bands = labelBands([100]); // [92, 108]
+    // tick label is 16 px tall: tick at 80 spans 72..88 (clear), 86 spans 78..94 (touches), 125 clear.
+    expect(ticksUnderLabels([80, 86, 125, null], bands)).toEqual([false, true, false, false]);
   });
 });

@@ -9,7 +9,7 @@ Full QA pass on `main` at `76b8645`, branch `b7-qa`, 2026-12-03. macOS, Python 3
 | Checks (21 matrix rows; row 9 split in two) | **22** |
 | Pass | **19** |
 | Fixed in this branch | **2** |
-| Open | **1** |
+| Open | **0** (QA-3 fixed by the reviewer in PR #19) |
 
 New automated tests: 63 pytest cases (`backend/tests/test_qa_api.py`), 31 Playwright tests (`frontend/e2e/qa-ui.spec.ts`, `frontend/e2e/qa-numbers.spec.ts`), 4 vitest cases (`frontend/src/ui/components/DetailsPanel.qa.test.tsx`).
 
@@ -37,7 +37,7 @@ Final runs, all green:
 | 7 | UI | All 4 sessions: header status, ladder rows, <= 13 price lines, legend scale text, warnings for stale and missing basis (dark and light) | Pass | `every session: ...` x2; `stale-basis-spx-2026-12-01-*.png`, `missing-basis-ndx-2026-12-01-*.png` |
 | 8 | UI | Each level checkbox removes only its own id and adds it back; All/None; state kept across date switch; no network request on toggle | Pass | `toggles change only their own line, ...` x2 |
 | 9a | UI | Hover slow and fast: readout updates, at most one active level, nothing highlighted after leaving chart, ladder, toggles | **Fixed** (QA-1) | `hover: readout follows, one active level, ...` x2 (fails without the fix, checked) |
-| 9b | UI | Price axis close-ups near the SPX 12-02 cluster: no number drawn over another number | **Open** (QA-3) | `hover-axis-6035-*.png`, `hover-axis-6030_37-*.png`, `hover-axis-6025-*.png`, `axis-tick-near-level-4-*.png` |
+| 9b | UI | Price axis close-ups near the SPX 12-02 cluster: no number drawn over another number | **Fixed** (QA-3, reviewer) | `chartModel.test.ts` labelBands/ticksUnderLabels; `hover-axis-6035-*.png`, `hover-axis-6030_37-*.png`, `hover-axis-6025-*.png`, `axis-tick-near-level-4-*.png` |
 | 10 | UI | Click to pin a chart level, click again to release; pin and release a ladder row | Pass | `pin a level on the chart and a ladder row ...` x2 |
 | 11 | UI | Profile on/off changes the canvas and restores it; ladder Call/Put bars; Show all strikes | Pass | `profile on/off, ladder Call/Put series, show all strikes` |
 | 12 | UI | Theme toggle switches, persists after reload, follows OS on first visit (both), no flash before React runs | Pass | `theme › ...` (4 tests; the no-flash test holds back `main.tsx` and reads the page before React) |
@@ -71,13 +71,14 @@ Final runs, all green:
 - **Fix:** `frontend/src/ui/components/DetailsPanel.tsx`: the parts are now joined with one space. That is 2 lines.
 - **Test:** `DetailsPanel.qa.test.tsx` (ok, stale, no contract, missing) and `qa-numbers.spec.ts` › `details panel matches the API ...`.
 
-### QA-3 (open): grey price-scale tick numbers can be half-hidden behind a level label
+### QA-3 (fixed by the reviewer, PR #19): grey price-scale tick numbers can be half-hidden behind a level label
 
 - **Steps:** 1440x900, SPX 2026-12-02, either theme. Look at the price axis next to `#4 -$7.75B 5,935.00` and `#9 -$6.91B 6,000.00`. See `docs/screenshots/qa/axis-tick-near-level-4-dark.png`.
 - **Expected:** no number is drawn over another number.
 - **Actual:** the scale ticks `5,940.00` and `5,980.00` are cut in half by the opaque level label boxes drawn on top of them. The level labels never overlap each other: lightweight-charts stacks them. The crosshair label no longer covers them either, so the fix in #17 holds. All level numbers stay fully readable. Only the grey scale ticks are clipped.
 - **Cause:** lightweight-charts draws tick labels first and price-line labels after them. `alignLabels` only spreads price-line labels apart from each other, not from the ticks. There is no option to hide a tick that collides with a label.
 - **Why open:** the fix is a `localization.tickmarksPriceFormatter` that blanks ticks under a rendered level label. It would have to copy the library's label stacking (`recalculateOverlapping`) to know where stacked labels end up. That is well over 30 lines. Tick labels are also cached until the scale changes, so a level toggle would leave stale gaps. **Owner: B4 (chart).** A simpler alternative for the reviewer: accept the standard trading-chart look, where level labels sit on top of the scale.
+- **Fix (reviewer):** `localization.tickmarksPriceFormatter` blanks a tick when its label would touch a level-label band. `labelBands` does not copy the library layout; it takes the widest place each stacked label could be pushed to (forward push-down and backward push-up passes, merged), so it may blank one tick too many but never leaves one half-hidden. The formatter is handed to the chart again whenever lines are added or removed, so blanked ticks follow toggles (no stale gaps). Checked in Chrome on SPX 12-02 (both themes), NDX 12-02 (11 stacked labels) and with #4 toggled off and on.
 
 ### Observations (not bugs, no change)
 
