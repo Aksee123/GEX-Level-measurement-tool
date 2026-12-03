@@ -1,4 +1,4 @@
-// OWNER: S4 (UI). Right-hand gamma ladder, one row per strike.
+// OWNER: B5 (UI shell). Right-hand gamma ladder, one row per strike.
 import { useState } from "react";
 import type { SnapshotResultOk, StrikeExposure } from "../../types";
 import { formatGex, formatPrice, signClass } from "../format";
@@ -8,7 +8,11 @@ interface Props {
   result: SnapshotResultOk;
   series: SeriesVisibility;
   activeStrike: number | null;
-  onHover: (strike: number | null) => void;
+  onHoverStart: (strike: number) => void;
+  /** Pointer left one row: clears hover only if that row is still the hovered one. */
+  onHoverEnd: (strike: number) => void;
+  /** Pointer left the whole panel. */
+  onHoverClear: () => void;
   onSelect: (strike: number) => void;
 }
 
@@ -26,7 +30,7 @@ function pct(value: number, scale: number): string {
   return `${scale > 0 ? (Math.abs(value) / scale) * 50 : 0}%`;
 }
 
-export function GammaLadder({ result, series, activeStrike, onHover, onSelect }: Props) {
+export function GammaLadder({ result, series, activeStrike, onHoverStart, onHoverEnd, onHoverClear, onSelect }: Props) {
   const [showAll, setShowAll] = useState(false);
   const spot = result.underlyingPrice;
   // Highest strike on top, matching the price axis of the chart.
@@ -48,7 +52,7 @@ export function GammaLadder({ result, series, activeStrike, onHover, onSelect }:
   const basis = result.basis.basis;
 
   return (
-    <section className="panel ladder" aria-label="Gamma ladder">
+    <section className="panel ladder" aria-label="Gamma ladder" onPointerLeave={onHoverClear}>
       <div className="panel-head">
         <h2>Gamma ladder</h2>
         <label className="toggle-row small">
@@ -92,8 +96,8 @@ export function GammaLadder({ result, series, activeStrike, onHover, onSelect }:
                     key={r.strike}
                     data-testid={`ladder-row-${r.strike}`}
                     className={r.strike === activeStrike ? "active" : undefined}
-                    onMouseEnter={() => onHover(r.strike)}
-                    onMouseLeave={() => onHover(null)}
+                    onPointerEnter={() => onHoverStart(r.strike)}
+                    onPointerLeave={() => onHoverEnd(r.strike)}
                     onClick={() => onSelect(r.strike)}
                   >
                     <td className="num" data-col="strike">
