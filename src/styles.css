@@ -36,7 +36,12 @@ h2 { font-size: 12px; margin: 0 0 8px; font-weight: 600; text-transform: upperca
 
 .app { padding: 10px 14px 20px; }
 
-.header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+/* One line at 1280 px and wider: fixed controls never shrink, the status text truncates instead. */
+.header { display: flex; align-items: center; gap: 14px; flex-wrap: nowrap; padding-bottom: 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.header > * { flex-shrink: 0; }
+.header > .status { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.header > .status > * { flex-shrink: 0; }
+.header > .status > .status-source, .header > .status > .status-message { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 .segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
 .seg { background: var(--panel); color: var(--muted); border: 0; padding: 6px 12px; cursor: pointer; font: inherit; }
@@ -116,14 +121,18 @@ line.lvl-pos { stroke: var(--pos); }
 line.lvl-neg { stroke: var(--neg); }
 line.lvl-flip { stroke: var(--flip); stroke-dasharray: 6 4; stroke-width: 2; }
 line.lvl-wall { stroke: var(--wall); stroke-width: 4; }
-text.lvl-tag { font-size: 12px; font-weight: 700; stroke: none; }
+text.lvl-tag { font-size: 12px; font-weight: 700; }
+/* Halo in the panel color so a line passing behind a label does not strike it out. */
+text.lvl-tag, .lvl-label, .ref-text { paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
 text.lvl-pos { fill: var(--pos); }
 text.lvl-neg { fill: var(--neg); }
 text.lvl-flip { fill: var(--flip); }
 text.lvl-wall { fill: var(--wall); }
 .lvl-label { fill: var(--text); font-size: 12px; font-family: ui-monospace, Menlo, monospace; }
+.leader { stroke: var(--muted); stroke-width: 0.75; }
 .hit { stroke: transparent; stroke-width: 10; cursor: pointer; }
 .lvl-group.active line.lvl { stroke-width: 3; }
+.lvl-group text { cursor: pointer; }
 .lvl-group.active .lvl-label { fill: var(--flip); }
 .empty { fill: var(--muted); font-size: 13px; }
 

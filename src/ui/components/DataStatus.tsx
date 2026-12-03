@@ -19,7 +19,9 @@ export function DataStatus({ loading, result }: Props) {
     return (
       <div className="status status-error" role="alert" data-testid="status-error">
         <strong>Error {result.error.code}</strong>
-        <span>{result.error.message}</span>
+        <span className="status-message" title={result.error.message}>
+          {result.error.message}
+        </span>
       </div>
     );
   }
@@ -30,7 +32,9 @@ export function DataStatus({ loading, result }: Props) {
       <span>
         Snapshot <span className="num">{m.snapshotTime}</span>
       </span>
-      <span className="muted">Source: {m.dataSource}</span>
+      <span className="muted status-source" title={m.dataSource}>
+        Source: {m.dataSource}
+      </span>
     </div>
   );
 }

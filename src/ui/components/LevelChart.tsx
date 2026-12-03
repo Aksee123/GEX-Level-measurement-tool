@@ -15,7 +15,41 @@ interface Props {
 const W = 600;
 const H = 580;
 const M = { top: 34, right: 12, bottom: 20, left: 76 };
-const LABEL_GAP = 15;
+/** Label height in SVG units (12 px font plus spacing). Labels are kept at least this far apart. */
+export const LABEL_GAP = 15;
+/** Text baseline sits this far below the line it labels when there is no collision. */
+const BASELINE_OFFSET = -3;
+/** A label further than this from its natural spot gets a leader line. */
+const LEADER_MIN_SHIFT = 1;
+
+export interface LabelSlot {
+  key: string;
+  /** Natural baseline y (top of the plot is smaller y). */
+  y: number;
+}
+
+/**
+ * Collision-free label baselines. Sort by natural y, then a greedy pass pushes
+ * each label down to at least `gap` below the previous one. If that runs past
+ * `bottom`, a backward pass pulls labels back up (never closer than `gap`).
+ * Pure, exported for tests.
+ */
+export function placeLabels(slots: readonly LabelSlot[], gap: number, top: number, bottom: number): Map<string, number> {
+  const order = [...slots].sort((a, b) => a.y - b.y || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  const ys: number[] = [];
+  let last = -Infinity;
+  for (const s of order) {
+    const ly = Math.max(s.y, last + gap, top);
+    ys.push(ly);
+    last = ly;
+  }
+  let limit = bottom;
+  for (let i = ys.length - 1; i >= 0; i--) {
+    ys[i] = Math.min(ys[i]!, limit);
+    limit = ys[i]! - gap;
+  }
+  return new Map(order.map((s, i) => [s.key, ys[i]!]));
+}
 
 /** A round tick step near span / target (1, 2 or 5 times a power of ten). */
 export function niceStep(span: number, target = 8): number {
@@ -55,23 +89,22 @@ export function LevelChart({ result, visibility, activeId, onHover, onSelect }: 
   const ticks: number[] = [];
   for (let t = Math.ceil(lo / step) * step; t <= hi; t += step) ticks.push(t);
 
-  // Label placement: keep labels at least LABEL_GAP apart, top to bottom.
   const placed = [...visible]
     .map((l) => ({ level: l, price: displayPrice(l, result) }))
     .sort((a, b) => b.price - a.price);
   // The reference close label takes part too, so it never sits on a level label.
   const REF_KEY = "\u0000ref";
-  const labelOrder = [
-    ...placed.map((p) => ({ key: p.level.id, price: p.price })),
-    { key: REF_KEY, price: ref },
-  ].sort((a, b) => b.price - a.price);
-  let lastY = -Infinity;
-  const labelY = new Map<string, number>();
-  for (const p of labelOrder) {
-    const ly = Math.max(y(p.price) - 3, lastY + LABEL_GAP);
-    labelY.set(p.key, ly);
-    lastY = ly;
-  }
+  const labelY = placeLabels(
+    [...placed.map((p) => ({ key: p.level.id, y: y(p.price) + BASELINE_OFFSET })), { key: REF_KEY, y: y(ref) + BASELINE_OFFSET }],
+    LABEL_GAP,
+    M.top + 10,
+    H - M.bottom - 2,
+  );
+  /** Thin leader from the line to a label that was moved. */
+  const leader = (x: number, lineY: number, ly: number) =>
+    Math.abs(ly - (lineY + BASELINE_OFFSET)) > LEADER_MIN_SHIFT ? (
+      <line x1={x - 4} y1={lineY} x2={x} y2={ly - 4} className="leader" data-testid="leader" />
+    ) : null;
 
   const futures = usesFuturesScale(result);
   const scaleText = scaleLabel(result);
@@ -105,16 +138,16 @@ export function LevelChart({ result, visibility, activeId, onHover, onSelect }: 
             points={`${M.left},${y(ref)} ${M.left + 8},${y(ref) - 5} ${M.left + 8},${y(ref) + 5}`}
             className="ref-marker"
           />
-          <text x={M.left + 44} y={labelY.get(REF_KEY) ?? y(ref)} className="ref-text">
+          {leader(M.left + 44, y(ref), labelY.get(REF_KEY) ?? y(ref) + BASELINE_OFFSET)}
+          <text x={M.left + 44} y={labelY.get(REF_KEY) ?? y(ref) + BASELINE_OFFSET} className="ref-text">
             Ref close {formatPrice(ref)}
           </text>
         </g>
 
+        {/* Pass 1: lines at their true price. */}
         {placed.map(({ level, price }) => {
-          const ly = labelY.get(level.id) ?? y(price);
+          const ly = labelY.get(level.id) ?? y(price) + BASELINE_OFFSET;
           const active = level.id === activeId;
-          const mapped = level.mappedPrice !== null ? `${level.mappedInstrument} ${formatPrice(level.mappedPrice)}  ` : "";
-          const exposure = level.kind === "gamma_flip" ? "" : `  ${levelExposureText(level, result)}`;
           return (
             <g
               key={level.id}
@@ -127,7 +160,27 @@ export function LevelChart({ result, visibility, activeId, onHover, onSelect }: 
               <line x1={M.left} x2={W - M.right} y1={y(price)} y2={y(price)} className={lineClass(level)} />
               {/* Wide invisible hit area for hover and click. */}
               <line x1={M.left} x2={W - M.right} y1={y(price)} y2={y(price)} className="hit" />
-              <text x={M.left + 6} y={ly} className={`lvl-tag ${lineClass(level)}`}>
+              {leader(M.left + 10, y(price), ly)}
+            </g>
+          );
+        })}
+
+        {/* Pass 2: labels on top of every line, so a moved label is never crossed out by another level. */}
+        {placed.map(({ level, price }) => {
+          const ly = labelY.get(level.id) ?? y(price) + BASELINE_OFFSET;
+          const active = level.id === activeId;
+          const mapped = level.mappedPrice !== null ? `${level.mappedInstrument} ${formatPrice(level.mappedPrice)}  ` : "";
+          const exposure = level.kind === "gamma_flip" ? "" : `  ${levelExposureText(level, result)}`;
+          return (
+            <g
+              key={level.id}
+              data-testid={`level-label-${level.id}`}
+              className={active ? "lvl-group active" : "lvl-group"}
+              onMouseEnter={() => onHover(level.id)}
+              onMouseLeave={() => onHover(null)}
+              onClick={() => onSelect(level.id)}
+            >
+              <text x={M.left + 10} y={ly} className={`lvl-tag ${lineClass(level)}`}>
                 {levelTag(level)}
               </text>
               <text x={W - M.right - 2} y={ly} textAnchor="end" className="lvl-label">
