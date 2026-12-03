@@ -32,11 +32,24 @@ function errorText(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
+/** Shown when the Python API looks unreachable. */
+export const API_DOWN_HINT =
+  "The Python API on port 8000 is probably not running. Start it with scripts\\dev.ps1 (Windows) or scripts/dev.sh (macOS), then reload this page.";
+
 export function createHttpSnapshotService(baseUrl = ""): SnapshotService {
   return {
     async listSnapshots(): Promise<SnapshotIndexEntry[]> {
-      const res = await fetch(`${baseUrl}/api/snapshots`);
-      if (!res.ok) throw new Error(`GET /api/snapshots failed: HTTP ${res.status}`);
+      let res: Response;
+      try {
+        res = await fetch(`${baseUrl}/api/snapshots`);
+      } catch (err) {
+        throw new Error(`GET /api/snapshots failed: ${errorText(err)}. ${API_DOWN_HINT}`);
+      }
+      // In dev, Vite answers 500/502/504 itself when nothing listens on port 8000.
+      if (!res.ok) {
+        const hint = res.status >= 500 ? ` ${API_DOWN_HINT}` : "";
+        throw new Error(`GET /api/snapshots failed: HTTP ${res.status}.${hint}`);
+      }
       const body: unknown = await res.json();
       if (!Array.isArray(body)) throw new Error("GET /api/snapshots: expected a JSON array");
       return body as SnapshotIndexEntry[];
