@@ -4,6 +4,68 @@ Four-hour trial prototype: end-of-day GEX levels from SPX options mapped to ES, 
 
 > **All data in this repo is SYNTHETIC.** It is not market data. The sign convention (calls +, puts -) is a modelling assumption. It does not show real dealer positioning.
 
+## v2 (Python engine, FastAPI, Lightweight Charts)
+
+### Run
+
+`scripts/dev.sh` (macOS/Linux) or `scripts/dev.ps1` (Windows PowerShell) creates `backend/.venv` if missing, installs both sides, starts uvicorn on :8000 and Vite on :5173, and stops both on Ctrl+C. Open http://localhost:5173 (`?mock=1` for the in-browser mock). `scripts/smoke.sh` curls every endpoint in [API.md](API.md) and checks status codes and key fields (21 checks). Manual steps are in the [README](../README.md).
+
+### What changed
+
+| Area | v1 | v2 |
+|---|---|---|
+| Engine | TypeScript in the browser | Python package `backend/gex_engine` (pure, numpy grid for the flip); v1 kept read-only in `reference/ts-engine` |
+| Backend | none | FastAPI (`backend/app`): `/api/health`, `/api/methodology`, `/api/snapshots`, `/api/snapshots/{u}/{date}` (with `callWallMethod`, `topN`), `/api/candles/{u}/{date}?scale=` |
+| Chart | hand-drawn SVG level lines (`LevelChart`, now deleted) | `PriceChart` on Lightweight Charts v5: synthetic 5-minute candles (3 sessions), one price line per visible level with an axis label, dotted REF close, GEX profile bars at the right edge drawn in the chart's own price coordinates |
+| Data flow | fixtures read in the browser | `main.tsx` builds `createHttpSnapshotService()` + `createHttpMarketData()`; `?mock=1` uses the mock service and `createMockMarketData()` |
+| Candles | none | Fetched after an ok snapshot: `scale=futures` when `basis.basis !== null` (ok or stale), `scale=index` when missing. Loading state in the chart area, "No candles for this session" for a null series, a note on network failure. Late responses for an earlier selection are dropped (keyed by underlying, date, scale) |
+| Theme | one dark theme | light and dark, `ThemeProvider` + palette, chart restyled in place |
+| UI | | "GEX profile on chart" checkbox (default on) under the ladder series toggles |
+
+### Parity evidence
+
+- `backend/tests/test_pipeline_parity.py` runs the full Python pipeline (validation, aggregation, ranking, call wall, numpy gamma flip, basis, level assembly) on all 4 fixtures plus `SPX 2026-12-02` with `call_oi` / top 5, and deep-compares the JSON with the v1 golden files in `backend/tests/golden` at `rel=1e-9`, `abs=1e-6`. All 5 cases pass **with no skips**. Only free-text `message` fields, and the `rankingMethod` label in the top-5 case (Python says "Top 5", v1 kept "Top 10"), are excluded.
+- A second layer injects the golden flip and basis to check B1's assembly on its own (5 more cases, all pass).
+- The v1 golden values were themselves checked by the reviewer with independent Python code (see the v1 acceptance table below), so v2 inherits that evidence.
+- End to end: the API values match the UI. For example SPX 2026-12-02: flip 5995.37 index = 6030.37 ES (+35.00 basis), call wall 6100 = 6135 ES, as in the screenshots.
+
+### Tests
+
+| Side | Command | Result |
+|---|---|---|
+| Backend | `pytest -q` | **321 passed, 0 skipped** (validation 146, API 38 + 5 real-engine, parity 27, aggregation 18, basis 17, gamma flip 17, foundation 14, ranking 14, call wall 12, candles 12, health 1) |
+| Backend | `ruff check .` | clean |
+| Frontend | `npm run typecheck && npm test && npm run build` | typecheck clean, **95 tests in 12 files** pass, build ok |
+| End to end | `scripts/smoke.sh` | 21 of 21 checks pass |
+
+The App tests replace `PriceChart` with a small stand-in (jsdom has no canvas) and check the wiring: candle scale per basis state, loading state, null candles, stale-response handling, network failure, profile checkbox, theme, chart hover and pin. `PriceChart` itself has its own tests against a fake chart.
+
+### Browser check
+
+Both servers running, Chrome at 1600x1000: all 4 sessions, both themes, level toggles (one, All, None), profile on and off, stale basis (SPX 12-01, ES scale with the 60-minute skew warning) and missing basis (NDX 12-01, NDX index candles, mapped prices n/a). No console errors. The chart autoscale includes every visible level and the candles together (SPX 12-02: levels 5,935 to 6,135 ES, candles about 5,984 to 6,077). The GEX profile now draws over the grid lines and under the candles in both themes. Screenshots: `docs/screenshots/`.
+
+### Limitations (v2)
+
+- **Synthetic data only**, for snapshots and candles. The candles are a seeded random walk anchored to the snapshot's reference close; they have no relation to real intraday prices. Exchange holidays are not modelled (every weekday is a session).
+- The sign convention is an assumption. Open interest does not reveal who is long or short.
+- Flip: sticky-strike IV, Black-Scholes with continuous rates, no smile dynamics. Basis: one additive number at the snapshot; a stale basis is still applied with a warning.
+- The API caches results in memory per process (dropped when a fixture's mtime changes). No auth, no rate limit, no persistence; dev servers only, no production deployment.
+- The chart keeps its bar spacing when the window is resized, as Lightweight Charts does by default, so after a large resize the candles may not fill the width until the next session switch.
+- Desktop layout only. No live refresh, history browser or export.
+
+### Open client questions
+
+Unchanged from v1, see the table below and [open-questions.md](open-questions.md). v2 adds:
+
+| # | Question | Trial default |
+|---|---|---|
+| 11 | Intraday price source for the chart (vendor, bar size, how many sessions) | Synthetic 5-minute candles, 3 sessions |
+| 12 | Deployment target for the API and UI (hosting, auth) | Local dev servers only |
+
+---
+
+## v1 report (kept for history)
+
 ## Run instructions
 
 Node 22.
@@ -98,7 +160,7 @@ From `git log --stat main` plus this PR.
 - `expirationUniverse` supports only `"all"`. There is no 0DTE exclusion or N-day window yet.
 - No live refresh, history, export or persistence of toggle state across reloads.
 - The layout is desktop only (`body { min-width: 1240px }`).
-- Open UI issue (S4 file, not fixed here): the SYNTHETIC banner in `App.tsx` adds ". Not market data." after the source string, which already ends with "Not market data.". The result reads "...Not market data.. Not market data.". This is cosmetic.
+- (Fixed in v2 by `bannerText()` in `App.tsx`.) The SYNTHETIC banner used to repeat "Not market data.".
 
 ## Unresolved client decisions
 

@@ -17,12 +17,6 @@ export function referencePrice(result: SnapshotResultOk): number {
   return result.underlyingPrice + (result.basis.basis ?? 0);
 }
 
-export function scaleLabel(result: SnapshotResultOk): string {
-  return usesFuturesScale(result)
-    ? `${result.instrument} futures price`
-    : `Basis missing: ${result.underlying} index scale, not ${result.instrument}`;
-}
-
 /** Exposure text for a level. The flip has none; the wall may be OI. */
 export function levelExposureText(level: GexLevel, result: SnapshotResultOk): string {
   if (level.exposure === null) return "n/a";

@@ -33,7 +33,14 @@ class ProfileRenderer implements IPrimitivePaneRenderer {
     private readonly series: ISeriesApi<SeriesType, Time> | null,
   ) {}
 
-  draw(target: CanvasRenderingTarget2D): void {
+  /** Nothing in the series layer itself: the bars are background (see drawBackground). */
+  draw(): void {}
+
+  /**
+   * With zOrder "normal" this runs in the series layer before the candles, so the
+   * bars sit above the grid lines but under the candles and price lines.
+   */
+  drawBackground(target: CanvasRenderingTarget2D): void {
     const { data, series } = this;
     if (!data.visible || !series || data.ladder.length === 0) return;
     target.useMediaCoordinateSpace(({ context, mediaSize }) => {
@@ -54,7 +61,9 @@ class ProfilePaneView implements IPrimitivePaneView {
   constructor(private readonly owner: GexProfilePrimitive) {}
 
   zOrder(): PrimitivePaneViewZOrder {
-    return "bottom";
+    // "bottom" let vertical grid lines cut through the bars. "normal" + drawBackground
+    // keeps the bars over the grid and under the candles.
+    return "normal";
   }
 
   renderer(): IPrimitivePaneRenderer | null {

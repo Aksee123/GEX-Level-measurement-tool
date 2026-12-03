@@ -24,16 +24,21 @@ function setup() {
   const target = {
     useMediaCoordinateSpace: (f: (scope: unknown) => void) => f({ context, mediaSize: { width: 1000, height: 300 } }),
   } as unknown as CanvasRenderingTarget2D;
-  const draw = () => primitive.paneViews()[0]!.renderer()!.draw(target);
+  const draw = () => {
+    const renderer = primitive.paneViews()[0]!.renderer()!;
+    renderer.draw(target);
+    renderer.drawBackground?.(target);
+  };
   return { primitive, requestUpdate, fills, draw };
 }
 
 describe("GexProfilePrimitive", () => {
-  it("draws one rect per strike at the right edge with sign colours, behind the candles", () => {
+  it("draws one rect per strike at the right edge with sign colours, over the grid and behind the candles", () => {
     const { primitive, requestUpdate, fills, draw } = setup();
     primitive.setData({ ladder, basis: 5, positiveFill: "POS", negativeFill: "NEG", visible: true });
     expect(requestUpdate).toHaveBeenCalledTimes(1);
-    expect(primitive.paneViews()[0]!.zOrder!()).toBe("bottom");
+    // "normal" draws over the grid; drawBackground puts the bars under the series (candles).
+    expect(primitive.paneViews()[0]!.zOrder!()).toBe("normal");
     draw();
     // strike 100 + 5 -> y 95, 7 px high (70% of 10 px), 110 px wide (50/100 * 22% * 1000).
     expect(fills).toHaveLength(2);

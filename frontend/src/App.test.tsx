@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import type {
   BasisResult,
+  CandleSeries,
   GexLevel,
+  MarketDataService,
+  PriceScaleKind,
   SnapshotIndexEntry,
   SnapshotResult,
   SnapshotResultOk,
@@ -13,6 +16,39 @@ import type {
   StrikeExposure,
   Underlying,
 } from "./types";
+import type { PriceChartProps } from "./ui/chart/PriceChart";
+import { isVisible } from "./ui/visibility";
+
+// jsdom has no canvas. The real PriceChart is tested in its own file; here a stand-in
+// renders one marker per visible level and records the props App passes, so these tests
+// check the wiring only.
+const chartProps = vi.hoisted(() => ({ last: null as PriceChartProps | null }));
+
+vi.mock("./ui/chart/PriceChart", () => ({
+  PriceChart: (p: PriceChartProps) => {
+    chartProps.last = p;
+    return (
+      <div data-testid="price-chart" data-theme={p.theme} data-profile={String(p.showProfile)}>
+        <span data-testid="chart-candles">{p.candles === null ? "none" : `${p.candles.symbol} ${p.candles.scale}`}</span>
+        {p.result.levels
+          .filter((l) => isVisible(p.visibility, l.id))
+          .map((l) => (
+            <button
+              type="button"
+              key={l.id}
+              data-testid={`level-line-${l.id}`}
+              className={l.id === p.activeId ? "active" : undefined}
+              onMouseEnter={() => p.onHover(l.id)}
+              onMouseLeave={() => p.onHover(null)}
+              onClick={() => p.onSelect(l.id)}
+            >
+              {l.label}
+            </button>
+          ))}
+      </div>
+    );
+  },
+}));
 
 // ---------------------------------------------------------------------------
 // Tiny hand-built results (toy numbers, not market data). Expected values in
@@ -169,13 +205,50 @@ function fakeService(results: SnapshotResult[]) {
   return { service, getSnapshotResult };
 }
 
+function toyCandles(underlying: Underlying, tradingDate: string, scale: PriceScaleKind): CandleSeries {
+  const symbol = scale === "index" ? underlying : underlying === "SPX" ? "ES" : "NQ";
+  return {
+    symbol,
+    scale,
+    contract: scale === "index" ? null : `${symbol}Z6`,
+    tradingDate,
+    interval: "5m",
+    synthetic: true,
+    source: "TEST toy candles, not market data",
+    candles: [{ time: 1796221800, open: 114, high: 116, low: 113, close: 115 }],
+  };
+}
+
+/** Candles for every request, resolved at once. */
+function fakeMarket() {
+  const getCandles = vi.fn(async (u: Underlying, d: string, scale: PriceScaleKind) => toyCandles(u, d, scale));
+  const marketData: MarketDataService = { getCandles };
+  return { marketData, getCandles };
+}
+
+/** Candle requests that stay pending until the test resolves them, in any order. */
+function controlledMarket() {
+  const pending: Array<{ args: [Underlying, string, PriceScaleKind]; resolve: (c: CandleSeries | null) => void }> = [];
+  const marketData: MarketDataService = {
+    getCandles: (u, d, scale) =>
+      new Promise((resolve) => {
+        pending.push({ args: [u, d, scale], resolve });
+      }),
+  };
+  return { marketData, pending };
+}
+
+function renderApp(service: SnapshotService, marketData: MarketDataService = fakeMarket().marketData) {
+  return render(<App service={service} marketData={marketData} />);
+}
+
 const line = (id: string) => screen.queryByTestId(`level-line-${id}`);
 
 describe("App", () => {
   it("toggling level A hides only A", async () => {
     const user = userEvent.setup();
-    render(<App service={fakeService([build()]).service} />);
-    await screen.findByTestId("level-chart");
+    renderApp(fakeService([build()]).service);
+    await screen.findByTestId("price-chart");
     expect(line("top_gex:100")).not.toBeNull();
     expect(line("top_gex:106")).not.toBeNull();
     expect(line("gamma_flip")).not.toBeNull();
@@ -190,8 +263,8 @@ describe("App", () => {
 
   it("All and None work, and a later single toggle still works", async () => {
     const user = userEvent.setup();
-    render(<App service={fakeService([build()]).service} />);
-    await screen.findByTestId("level-chart");
+    renderApp(fakeService([build()]).service);
+    await screen.findByTestId("price-chart");
     const ids = ["top_gex:100", "top_gex:106", "top_gex:110", "gamma_flip", "call_wall"];
 
     await user.click(screen.getByRole("button", { name: "None" }));
@@ -213,8 +286,8 @@ describe("App", () => {
     const user = userEvent.setup();
     const a = build({ tradingDate: "2026-12-02" });
     const b = build({ tradingDate: "2026-12-01", strikeOffset: 1 });
-    render(<App service={fakeService([a, b]).service} />);
-    await screen.findByTestId("level-chart");
+    renderApp(fakeService([a, b]).service);
+    await screen.findByTestId("price-chart");
     await user.click(screen.getByTestId("toggle-gamma_flip"));
     await user.selectOptions(screen.getByLabelText("Trading date"), "2026-12-01");
     await waitFor(() => expect(line("top_gex:101")).not.toBeNull());
@@ -227,15 +300,15 @@ describe("App", () => {
   it("switching instrument requests the other underlying and renders its data", async () => {
     const user = userEvent.setup();
     const { service, getSnapshotResult } = fakeService([build(), build({ underlying: "NDX", strikeOffset: 20000 })]);
-    render(<App service={service} />);
-    await screen.findByTestId("level-chart");
+    renderApp(service);
+    await screen.findByTestId("price-chart");
     expect(getSnapshotResult).toHaveBeenLastCalledWith("SPX", "2026-12-02");
 
     await user.click(screen.getByRole("button", { name: "NDX to NQ" }));
     expect(getSnapshotResult).toHaveBeenLastCalledWith("NDX", "2026-12-02");
     await waitFor(() => expect(line("top_gex:20106")).not.toBeNull());
     expect(line("top_gex:106")).toBeNull();
-    expect(screen.getByTestId("scale-label").textContent).toContain("NQ futures price");
+    await waitFor(() => expect(screen.getByTestId("chart-candles").textContent).toBe("NQ futures"));
   });
 
   it("error result shows the code and no chart", async () => {
@@ -245,24 +318,28 @@ describe("App", () => {
       tradingDate: "2026-12-02",
       error: { code: "LOAD_FAILED", message: "boom" },
     };
-    render(<App service={fakeService([err]).service} />);
+    const { marketData, getCandles } = fakeMarket();
+    renderApp(fakeService([err]).service, marketData);
     const box = await screen.findByTestId("error-state");
+    expect(getCandles).not.toHaveBeenCalled();
     expect(box.textContent).toContain("LOAD_FAILED");
     expect(box.textContent).toContain("boom");
-    expect(screen.queryByTestId("level-chart")).toBeNull();
+    expect(screen.queryByTestId("price-chart")).toBeNull();
     expect(screen.getByTestId("synthetic-banner")).toBeTruthy();
   });
 
-  it("missing basis shows the index-scale label and n/a mapped prices", async () => {
-    render(<App service={fakeService([build({ basis: MISSING_BASIS })]).service} />);
-    const label = await screen.findByTestId("scale-label");
-    expect(label.textContent).toContain("Basis missing: SPX index scale, not ES");
+  it("missing basis asks for index-scale candles and shows n/a mapped prices", async () => {
+    const { marketData, getCandles } = fakeMarket();
+    renderApp(fakeService([build({ basis: MISSING_BASIS })]).service, marketData);
+    await waitFor(() => expect(screen.getByTestId("chart-candles").textContent).toBe("SPX index"));
+    expect(getCandles).toHaveBeenCalledTimes(1);
+    expect(getCandles).toHaveBeenCalledWith("SPX", "2026-12-02", "index");
     const r = screen.getByTestId("ladder-row-106");
     expect(within(r).getAllByText("n/a").length).toBeGreaterThan(0);
   });
 
   it("no flip shows a disabled no-flip row", async () => {
-    render(<App service={fakeService([build({ flip: null })]).service} />);
+    renderApp(fakeService([build({ flip: null })]).service);
     const rowEl = await screen.findByTestId("no-flip-row");
     expect(rowEl.textContent).toContain("No gamma flip found in range");
     const box = within(rowEl).getByRole("checkbox") as HTMLInputElement;
@@ -271,8 +348,8 @@ describe("App", () => {
   });
 
   it("positive and negative ladder bars differ by class and sign text", async () => {
-    render(<App service={fakeService([build()]).service} />);
-    await screen.findByTestId("level-chart");
+    renderApp(fakeService([build()]).service);
+    await screen.findByTestId("price-chart");
     const pos = screen.getByTestId("net-bar-106");
     const neg = screen.getByTestId("net-bar-100");
     expect(pos.className).toContain("bar-pos");
@@ -287,8 +364,8 @@ describe("App", () => {
   });
 
   it("ladder rows are in strike order while ranks are not", async () => {
-    render(<App service={fakeService([build()]).service} />);
-    await screen.findByTestId("level-chart");
+    renderApp(fakeService([build()]).service);
+    await screen.findByTestId("price-chart");
     const rows = screen.getAllByTestId(/^ladder-row-/);
     const strikes = rows.map((r) => Number(r.getAttribute("data-testid")!.replace("ladder-row-", "")));
     // Highest strike on top, like the price axis.
@@ -298,8 +375,8 @@ describe("App", () => {
   });
 
   it("hover: enter A, enter B, then a late leave on A leaves only B highlighted (ladder)", async () => {
-    render(<App service={fakeService([build()]).service} />);
-    await screen.findByTestId("level-chart");
+    renderApp(fakeService([build()]).service);
+    await screen.findByTestId("price-chart");
     const a = screen.getByTestId("ladder-row-104");
     const b = screen.getByTestId("ladder-row-106");
 
@@ -315,8 +392,8 @@ describe("App", () => {
   });
 
   it("hover: same out-of-order sequence on the level toggles", async () => {
-    render(<App service={fakeService([build()]).service} />);
-    await screen.findByTestId("level-chart");
+    renderApp(fakeService([build()]).service);
+    await screen.findByTestId("price-chart");
     const a = screen.getByTestId("toggle-row-top_gex:100");
     const b = screen.getByTestId("toggle-row-call_wall");
 
@@ -332,8 +409,8 @@ describe("App", () => {
 
   it("hover: leaving the whole panel clears it, and the pinned row comes back", async () => {
     const user = userEvent.setup();
-    render(<App service={fakeService([build()]).service} />);
-    await screen.findByTestId("level-chart");
+    renderApp(fakeService([build()]).service);
+    await screen.findByTestId("price-chart");
     const pinnedRow = screen.getByTestId("ladder-row-100");
     const other = screen.getByTestId("ladder-row-110");
     await user.click(pinnedRow);
@@ -352,12 +429,98 @@ describe("App", () => {
   it("theme toggle in the header switches data-theme", async () => {
     const user = userEvent.setup();
     window.localStorage.removeItem("gex-theme");
-    render(<App service={fakeService([build()]).service} />);
-    await screen.findByTestId("level-chart");
+    renderApp(fakeService([build()]).service);
+    await screen.findByTestId("price-chart");
     const header = screen.getByRole("banner");
     await user.click(within(header).getByRole("button", { name: "Light" }));
     expect(document.documentElement.dataset.theme).toBe("light");
     await user.click(within(header).getByRole("button", { name: "Dark" }));
     expect(document.documentElement.dataset.theme).toBe("dark");
+  });
+
+  it("ok basis: asks for futures candles and passes them, the theme and the profile flag to the chart", async () => {
+    const user = userEvent.setup();
+    window.localStorage.setItem("gex-theme", "dark");
+    const { marketData, getCandles } = fakeMarket();
+    renderApp(fakeService([build()]).service, marketData);
+    await waitFor(() => expect(screen.getByTestId("chart-candles").textContent).toBe("ES futures"));
+    expect(getCandles).toHaveBeenCalledWith("SPX", "2026-12-02", "futures");
+    const chart = screen.getByTestId("price-chart");
+    expect(chart.dataset.theme).toBe("dark");
+    expect(chart.dataset.profile).toBe("true");
+
+    const profile = screen.getByTestId("series-profile") as HTMLInputElement;
+    expect(profile.checked).toBe(true);
+    await user.click(profile);
+    expect(screen.getByTestId("price-chart").dataset.profile).toBe("false");
+
+    await user.click(within(screen.getByRole("banner")).getByRole("button", { name: "Light" }));
+    expect(screen.getByTestId("price-chart").dataset.theme).toBe("light");
+    // Toggles and theme never refetch candles.
+    expect(getCandles).toHaveBeenCalledTimes(1);
+  });
+
+  it("stale basis still uses the futures scale", async () => {
+    const stale: BasisResult = { ...OK_BASIS, status: "stale", timestampSkewMinutes: 60 };
+    const { marketData, getCandles } = fakeMarket();
+    renderApp(fakeService([build({ basis: stale })]).service, marketData);
+    await waitFor(() => expect(screen.getByTestId("chart-candles").textContent).toBe("ES futures"));
+    expect(getCandles).toHaveBeenCalledWith("SPX", "2026-12-02", "futures");
+  });
+
+  it("shows a loading state until candles arrive, and passes null on to the chart", async () => {
+    const { marketData, pending } = controlledMarket();
+    renderApp(fakeService([build()]).service, marketData);
+    await screen.findByTestId("candles-loading");
+    expect(screen.queryByTestId("price-chart")).toBeNull();
+    await waitFor(() => expect(pending.length).toBe(1));
+
+    await act(async () => pending[0]!.resolve(null));
+    expect(screen.queryByTestId("candles-loading")).toBeNull();
+    expect(screen.getByTestId("chart-candles").textContent).toBe("none");
+    expect(chartProps.last?.candles).toBeNull();
+  });
+
+  it("ignores a late candle response after the user switched dates", async () => {
+    const user = userEvent.setup();
+    const a = build({ tradingDate: "2026-12-02" });
+    const b = build({ tradingDate: "2026-12-01", strikeOffset: 1 });
+    const { marketData, pending } = controlledMarket();
+    renderApp(fakeService([a, b]).service, marketData);
+    await waitFor(() => expect(pending.length).toBe(1));
+    expect(pending[0]!.args).toEqual(["SPX", "2026-12-02", "futures"]);
+
+    await user.selectOptions(screen.getByLabelText("Trading date"), "2026-12-01");
+    await waitFor(() => expect(pending.length).toBe(2));
+    expect(pending[1]!.args).toEqual(["SPX", "2026-12-01", "futures"]);
+
+    // The new date's candles arrive first, then the old date's late response.
+    await act(async () => pending[1]!.resolve(toyCandles("SPX", "2026-12-01", "futures")));
+    await act(async () => pending[0]!.resolve(toyCandles("SPX", "2026-12-02", "futures")));
+    expect(chartProps.last?.candles?.tradingDate).toBe("2026-12-01");
+    expect(chartProps.last?.result.metadata.tradingDate).toBe("2026-12-01");
+  });
+
+  it("a candle network failure shows a note and draws the levels without candles", async () => {
+    const marketData: MarketDataService = { getCandles: async () => Promise.reject(new Error("offline")) };
+    renderApp(fakeService([build()]).service, marketData);
+    const note = await screen.findByTestId("candles-error");
+    expect(note.textContent).toContain("offline");
+    expect(screen.getByTestId("chart-candles").textContent).toBe("none");
+    expect(line("call_wall")).not.toBeNull();
+  });
+
+  it("chart hover shows level details and a chart click pins the level", async () => {
+    const user = userEvent.setup();
+    renderApp(fakeService([build()]).service);
+    await screen.findByTestId("price-chart");
+    const wall = line("call_wall")!;
+    await user.hover(wall);
+    expect(screen.getByTestId("toggle-row-call_wall").classList.contains("active")).toBe(true);
+    expect(screen.getByTestId("details").textContent).toContain("Call wall");
+    await user.click(wall);
+    await user.unhover(wall);
+    expect(screen.getByTestId("details").textContent).toContain("pinned");
+    expect(line("call_wall")!.classList.contains("active")).toBe(true);
   });
 });
