@@ -43,21 +43,21 @@ Each snapshot yields 12 levels: top 10, flip and wall.
 
 ## Acceptance criteria
 
-The trial plan's list of 11 criteria is not in the repo. This list was rebuilt from `docs/ARCHITECTURE.md` (goals 1 to 6) and the session briefs. **Reviewer: please check it against the client plan.**
+The 11 trial acceptance criteria from the client development plan (section 10), checked by the reviewer.
 
-| # | Criterion | Status | Evidence |
+| # | Criterion (client plan) | Status | Evidence |
 |---|---|---|---|
-| 1 | Load a clearly labelled EOD snapshot (synthetic until a vendor is chosen) | Done | `fixtureSource.ts`, SYNTHETIC banner and badge; `tests/integration/pipeline.test.ts` "returns ok and is labelled synthetic" |
-| 2 | Validate input and show what was rejected | Done | `validateSnapshot.ts` + tests; SPX 12-01 rejects 6 rows (integration scenario test); WarningStrip lists issues |
-| 3 | GEX per strike with a documented formula and units | Done | `formula.ts`, `aggregation.ts`, `docs/calculation-methodology.md`; independent raw-JSON sum check in integration tests |
-| 4 | Top 10 levels | Done | `ranking.ts` + tests; integration: ranks 1..N with no gaps, sign kept |
-| 5 | Gamma flip (price-dependent, rule stated) | Done | `gammaFlip.ts` (BS reprice grid) + tests; integration: flip inside grid, profile at spot equals ladder sum (rel 1e-6) |
-| 6 | Call wall | Done | `callWall.ts` + tests; Wall level and ladder WALL marker |
-| 7 | SPX to ES and NDX to NQ mapping with a futures basis, only when it exists | Done | `futuresBasis.ts` + tests; integration: missing basis gives `mappedPrice === null`, otherwise `source + basis`; stale flagged |
-| 8 | Price-axis level view | Done | `LevelChart.tsx`; labels never overlap (`LevelChart.test.tsx`); screenshots in `docs/screenshots/` |
-| 9 | Gamma ladder on the right | Done | `GammaLadder.tsx`; `src/App.test.tsx` |
-| 10 | One independent toggle per level | Done | `visibility.ts` + `visibility.test.ts`; `src/App.test.tsx` toggle tests |
-| 11 | Honest states: missing data, errors, methodology and assumption labels | Done | Error codes `NOT_FOUND`, `LOAD_FAILED`, `INVALID_SNAPSHOT`, `NO_VALID_RECORDS`, `UNSUPPORTED_SYMBOL` (integration "error paths never throw"); MethodologyPanel; sign convention labelled as an assumption |
+| 1 | Loads a clearly identified EOD snapshot or labelled fixture | Done | `fixtureSource.ts`; SYNTHETIC banner, badge and source in the header; integration test "labelled synthetic" |
+| 2 | Required fields are validated and missing data is surfaced | Done | `validateSnapshot.ts` (header, row and futures checks); SPX 12-01 rejects 6 rows; warning strip with an expandable list of every issue |
+| 3 | GEX is calculated and aggregated by strike using a documented formula | Done | `formula.ts`, `aggregation.ts`, `docs/calculation-methodology.md`; reviewer matched every fixture with independent Python code to 4 decimals |
+| 4 | Top 10 levels follow a documented ranking rule | Done | `ranking.ts` (absolute net GEX, deterministic tie-break, rank kept separate from price order); matched independently on all fixtures |
+| 5 | Positive and negative exposure are visually distinct | Done | Ladder and chart use colour **and** +/- text; zero-centred ladder bars; UI test |
+| 6 | Gamma flip is calculated when a valid crossing exists, otherwise an explicit no-crossing state | Done | `gammaFlip.ts` (Black-Scholes reprice grid); within 0.01 to 0.26 pt of an independent bisection; `none_in_range` and `unavailable` states with UI text |
+| 7 | Call wall is identified using a stated method | Done | `callWall.ts`; `call_gex` default, `call_oi` by config; method shown in the Methodology panel |
+| 8 | Levels are mapped to ES/NQ only when the required futures basis is available | Done | `futuresBasis.ts`; missing basis gives `mappedPrice: null` and an index-scale chart label; stale basis (over 30 min skew) is applied with a warning |
+| 9 | Each level can be toggled independently | Done | `visibility.ts`; UI tests; browser check: hiding one level removes exactly one line |
+| 10 | Data source, timestamp, units and assumptions are visible | Done | Header (source, snapshot time), ladder units line, Methodology panel, `docs/assumptions.md` |
+| 11 | Work is handed off within the four-hour cap | Done | About 1 hour of wall-clock time, see the time log below |
 
 ## Assumptions
 
@@ -119,13 +119,13 @@ From [open-questions.md](open-questions.md). Each one is a config or adapter cha
 
 ## Time log
 
-For the reviewer to fill.
+Wall-clock times (UTC) from the GitHub PR history, 3 Dec 2026. Wave 1 sessions ran in parallel.
 
 | Phase | Planned | Actual | Notes |
 |---|---|---|---|
-| Foundation | 0:25 | | |
-| Wave 1 (S1 to S4 in parallel) | 1:35 | | |
-| Wave 1 review and merge | 0:30 | | |
-| Wave 2 (S5) | 1:00 | | |
-| Final review, smoke test, demo | 0:30 | | |
-| **Total** | **4:00** | | |
+| Foundation (PR #1) | 0:25 | 0:12 | Scaffold, contract, stubs, CI, briefs; merged 09:44 |
+| Wave 1 (S1 to S4 in parallel, PRs #2 to #5) | 1:35 | 0:23 | S1 45 min, S2 20 min, S3 35 min, S4 35 min of session time |
+| Wave 1 review and merge | 0:30 | 0:07 | Independent Python checks of engine output, browser check of UI; all merged by 10:14 |
+| Wave 2 (S5, PR #6) | 1:00 | 0:11 | PR opened 10:25 |
+| Final review, fixes, handoff (PR #7) | 0:30 | 0:10 | Banner and warning duplicates, this table |
+| **Total** | **4:00** | **about 1:05** | Well inside the cap; no work past the trial scope |

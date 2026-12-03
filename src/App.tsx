@@ -13,6 +13,12 @@ import { WarningStrip } from "./ui/components/WarningStrip";
 import { sameFocus, type Focus } from "./ui/focus";
 import { setMany, toggleOne, type Visibility } from "./ui/visibility";
 
+/** "<source>. Not market data." without repeating the phrase when the source already says it. */
+export function bannerText(source: string): string {
+  const s = source.trim().replace(/\.+$/, "");
+  return /not market data/i.test(s) ? `${s}.` : `${s}. Not market data.`;
+}
+
 interface AppProps {
   service: SnapshotService;
 }
@@ -118,7 +124,7 @@ export function App({ service }: AppProps) {
 
       {synthetic ? (
         <div className="synthetic-banner" data-testid="synthetic-banner">
-          SYNTHETIC DATA: {sourceText}. Not market data. Do not trade on it.
+          SYNTHETIC DATA: {bannerText(sourceText)} Do not trade on it.
         </div>
       ) : null}
 
