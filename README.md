@@ -1,5 +1,8 @@
 # GEX Levels and Gamma Ladder (trial prototype)
 
+> **v2 in progress:** the engine is moving to Python + FastAPI (`backend/`) and the UI to `frontend/` with Lightweight Charts. Until B6 finishes, run the UI with `cd frontend && npm ci && npm run dev` (mock data). See `CLAUDE.md` and `docs/ARCHITECTURE.md`.
+
+
 > **SYNTHETIC DATA.** Every snapshot in this repo is generated test data (`"synthetic": true`). It is **not market data**, and you should not trade on it. The app shows a SYNTHETIC banner on every screen. The sign convention (calls positive, puts negative) is a **modelling assumption**. It does not show real dealer positioning.
 
 This app takes an end-of-day options snapshot for SPX or NDX and computes gamma exposure (GEX) per strike with a documented formula. From that it picks the top 10 levels by absolute net GEX, the gamma flip (Black-Scholes reprice on a price grid) and the call wall. It then maps each index level to ES or NQ with an additive futures basis, but only when a basis exists. You get a price-axis level view, a gamma ladder on the right, and one toggle per level. Everything runs in the browser and there is no backend. Each methodology choice a client might define differently sits in a single config object (`src/config/methodology.ts`).

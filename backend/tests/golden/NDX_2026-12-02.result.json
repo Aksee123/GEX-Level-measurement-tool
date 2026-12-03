@@ -1,0 +1,1931 @@
+{
+ "status": "ok",
+ "underlying": "NDX",
+ "instrument": "NQ",
+ "underlyingPrice": 21000,
+ "metadata": {
+  "tradingDate": "2026-12-02",
+  "snapshotTime": "2026-12-02T16:00:00-05:00",
+  "dataSource": "SYNTHETIC test data, generator v1, seed=2202. Not market data.",
+  "synthetic": true,
+  "gexConvention": "GEX = gamma x open_interest x multiplier x S^2 x 0.01. Illustrative convention: calls positive, puts negative. A modelling assumption, not observed dealer inventory.",
+  "gexUnits": "USD per 1% move in the underlying",
+  "callWallMethod": "Strike with the largest call-side GEX",
+  "rankingMethod": "Top 10 strikes by absolute net GEX (all expirations)",
+  "gammaFlipMethod": "Black-Scholes reprice on a price grid (spot -15% to +15%, step 0.25% of spot), linear interpolation of sign changes; selection nearest_to_spot: the crossing closest to the index spot price; on a tie, the lower price",
+  "expirationUniverse": "all",
+  "futuresContract": "NQZ6",
+  "futuresBasis": 150,
+  "mappingTimestamp": "2026-12-02T16:00:00-05:00",
+  "computedAt": "2026-12-03T00:00:00.000Z",
+  "warnings": [
+   "SYNTHETIC DATA: this snapshot was generated for testing. It is not market data."
+  ]
+ },
+ "validation": {
+  "accepted": 3690,
+  "rejected": 0,
+  "issues": []
+ },
+ "ladder": [
+  {
+   "strike": 16800,
+   "callGex": 932471.7441397033,
+   "putGex": 2785136.432069161,
+   "netGex": -1852664.6879294575,
+   "totalAbsoluteGex": 3717608.1762088644,
+   "callOpenInterest": 222,
+   "putOpenInterest": 627
+  },
+  {
+   "strike": 16900,
+   "callGex": 978786.9921508272,
+   "putGex": 2706201.251460955,
+   "netGex": -1727414.2593101277,
+   "totalAbsoluteGex": 3684988.2436117823,
+   "callOpenInterest": 191,
+   "putOpenInterest": 503
+  },
+  {
+   "strike": 17000,
+   "callGex": 5235045.280655512,
+   "putGex": 14045759.346100133,
+   "netGex": -8810714.065444622,
+   "totalAbsoluteGex": 19280804.626755644,
+   "callOpenInterest": 772,
+   "putOpenInterest": 2277
+  },
+  {
+   "strike": 17100,
+   "callGex": 1241229.90225326,
+   "putGex": 3653769.2998531708,
+   "netGex": -2412539.397599911,
+   "totalAbsoluteGex": 4894999.202106431,
+   "callOpenInterest": 221,
+   "putOpenInterest": 599
+  },
+  {
+   "strike": 17200,
+   "callGex": 1336033.6126423192,
+   "putGex": 4006198.19688298,
+   "netGex": -2670164.584240661,
+   "totalAbsoluteGex": 5342231.809525299,
+   "callOpenInterest": 221,
+   "putOpenInterest": 690
+  },
+  {
+   "strike": 17300,
+   "callGex": 1518842.4045916088,
+   "putGex": 3211678.5523446905,
+   "netGex": -1692836.1477530818,
+   "totalAbsoluteGex": 4730520.9569363,
+   "callOpenInterest": 190,
+   "putOpenInterest": 564
+  },
+  {
+   "strike": 17400,
+   "callGex": 1626496.5896507744,
+   "putGex": 5191778.37502592,
+   "netGex": -3565281.7853751453,
+   "totalAbsoluteGex": 6818274.964676694,
+   "callOpenInterest": 216,
+   "putOpenInterest": 574
+  },
+  {
+   "strike": 17500,
+   "callGex": 3647843.856878044,
+   "putGex": 10048765.935280558,
+   "netGex": -6400922.078402514,
+   "totalAbsoluteGex": 13696609.792158602,
+   "callOpenInterest": 411,
+   "putOpenInterest": 1233
+  },
+  {
+   "strike": 17600,
+   "callGex": 1410962.5744880585,
+   "putGex": 5792278.4219304025,
+   "netGex": -4381315.847442344,
+   "totalAbsoluteGex": 7203240.996418461,
+   "callOpenInterest": 205,
+   "putOpenInterest": 641
+  },
+  {
+   "strike": 17700,
+   "callGex": 1882593.2148736075,
+   "putGex": 7301669.262920388,
+   "netGex": -5419076.048046781,
+   "totalAbsoluteGex": 9184262.477793995,
+   "callOpenInterest": 224,
+   "putOpenInterest": 795
+  },
+  {
+   "strike": 17800,
+   "callGex": 2513726.885535296,
+   "putGex": 7130849.9390511075,
+   "netGex": -4617123.053515811,
+   "totalAbsoluteGex": 9644576.824586403,
+   "callOpenInterest": 248,
+   "putOpenInterest": 802
+  },
+  {
+   "strike": 17900,
+   "callGex": 2258192.754340638,
+   "putGex": 7378701.471702773,
+   "netGex": -5120508.717362136,
+   "totalAbsoluteGex": 9636894.22604341,
+   "callOpenInterest": 235,
+   "putOpenInterest": 647
+  },
+  {
+   "strike": 18000,
+   "callGex": 12859424.084952803,
+   "putGex": 36634955.70180321,
+   "netGex": -23775531.616850406,
+   "totalAbsoluteGex": 49494379.78675601,
+   "callOpenInterest": 1116,
+   "putOpenInterest": 3131
+  },
+  {
+   "strike": 18100,
+   "callGex": 4330865.145296216,
+   "putGex": 7514104.403729821,
+   "netGex": -3183239.2584336046,
+   "totalAbsoluteGex": 11844969.549026037,
+   "callOpenInterest": 365,
+   "putOpenInterest": 831
+  },
+  {
+   "strike": 18200,
+   "callGex": 4679690.953831211,
+   "putGex": 11105482.146702744,
+   "netGex": -6425791.192871533,
+   "totalAbsoluteGex": 15785173.100533955,
+   "callOpenInterest": 357,
+   "putOpenInterest": 929
+  },
+  {
+   "strike": 18300,
+   "callGex": 4224677.905601231,
+   "putGex": 18692664.080869645,
+   "netGex": -14467986.175268413,
+   "totalAbsoluteGex": 22917341.986470878,
+   "callOpenInterest": 354,
+   "putOpenInterest": 1189
+  },
+  {
+   "strike": 18400,
+   "callGex": 9586094.294858897,
+   "putGex": 24320608.705554903,
+   "netGex": -14734514.410696005,
+   "totalAbsoluteGex": 33906703.0004138,
+   "callOpenInterest": 555,
+   "putOpenInterest": 1559
+  },
+  {
+   "strike": 18500,
+   "callGex": 19998819.433646362,
+   "putGex": 71753972.40772521,
+   "netGex": -51755152.97407885,
+   "totalAbsoluteGex": 91752791.84137158,
+   "callOpenInterest": 1268,
+   "putOpenInterest": 4208
+  },
+  {
+   "strike": 18600,
+   "callGex": 11823622.74658342,
+   "putGex": 44558315.13539007,
+   "netGex": -32734692.388806652,
+   "totalAbsoluteGex": 56381937.88197349,
+   "callOpenInterest": 731,
+   "putOpenInterest": 2466
+  },
+  {
+   "strike": 18700,
+   "callGex": 19298372.470036358,
+   "putGex": 50720693.89889239,
+   "netGex": -31422321.42885603,
+   "totalAbsoluteGex": 70019066.36892875,
+   "callOpenInterest": 924,
+   "putOpenInterest": 2578
+  },
+  {
+   "strike": 18800,
+   "callGex": 23873763.570303522,
+   "putGex": 72286130.94026592,
+   "netGex": -48412367.3699624,
+   "totalAbsoluteGex": 96159894.51056945,
+   "callOpenInterest": 1122,
+   "putOpenInterest": 3778
+  },
+  {
+   "strike": 18900,
+   "callGex": 25666063.590194326,
+   "putGex": 81859207.20381553,
+   "netGex": -56193143.613621205,
+   "totalAbsoluteGex": 107525270.79400986,
+   "callOpenInterest": 1147,
+   "putOpenInterest": 3752
+  },
+  {
+   "strike": 19000,
+   "callGex": 155093884.9330534,
+   "putGex": 339815843.6532882,
+   "netGex": -184721958.72023478,
+   "totalAbsoluteGex": 494909728.5863416,
+   "callOpenInterest": 5927,
+   "putOpenInterest": 14860
+  },
+  {
+   "strike": 19100,
+   "callGex": 45395665.24702551,
+   "putGex": 142609642.82633784,
+   "netGex": -97213977.57931232,
+   "totalAbsoluteGex": 188005308.07336336,
+   "callOpenInterest": 1730,
+   "putOpenInterest": 5461
+  },
+  {
+   "strike": 19200,
+   "callGex": 64572555.80646691,
+   "putGex": 208778514.65376887,
+   "netGex": -144205958.84730196,
+   "totalAbsoluteGex": 273351070.4602358,
+   "callOpenInterest": 2254,
+   "putOpenInterest": 7787
+  },
+  {
+   "strike": 19300,
+   "callGex": 88287775.91689546,
+   "putGex": 227551451.1457169,
+   "netGex": -139263675.22882146,
+   "totalAbsoluteGex": 315839227.06261235,
+   "callOpenInterest": 2740,
+   "putOpenInterest": 7669
+  },
+  {
+   "strike": 19400,
+   "callGex": 93808694.14117976,
+   "putGex": 343606992.669766,
+   "netGex": -249798298.52858627,
+   "totalAbsoluteGex": 437415686.81094575,
+   "callOpenInterest": 2909,
+   "putOpenInterest": 9687
+  },
+  {
+   "strike": 19500,
+   "callGex": 248135661.42304975,
+   "putGex": 761397375.4820442,
+   "netGex": -513261714.0589945,
+   "totalAbsoluteGex": 1009533036.9050939,
+   "callOpenInterest": 6745,
+   "putOpenInterest": 20764
+  },
+  {
+   "strike": 19600,
+   "callGex": 171855039.02701074,
+   "putGex": 458859012.6162673,
+   "netGex": -287003973.5892566,
+   "totalAbsoluteGex": 630714051.6432781,
+   "callOpenInterest": 4382,
+   "putOpenInterest": 12290
+  },
+  {
+   "strike": 19700,
+   "callGex": 181110186.0966881,
+   "putGex": 641760783.8629214,
+   "netGex": -460650597.76623327,
+   "totalAbsoluteGex": 822870969.9596095,
+   "callOpenInterest": 4131,
+   "putOpenInterest": 13398
+  },
+  {
+   "strike": 19800,
+   "callGex": 297841374.81661165,
+   "putGex": 787094554.7882483,
+   "netGex": -489253179.97163665,
+   "totalAbsoluteGex": 1084935929.6048598,
+   "callOpenInterest": 6081,
+   "putOpenInterest": 15612
+  },
+  {
+   "strike": 19900,
+   "callGex": 398578057.68813086,
+   "putGex": 751506427.2236931,
+   "netGex": -352928369.5355623,
+   "totalAbsoluteGex": 1150084484.911824,
+   "callOpenInterest": 6831,
+   "putOpenInterest": 14548
+  },
+  {
+   "strike": 20000,
+   "callGex": 1434926234.6269777,
+   "putGex": 4085227737.192926,
+   "netGex": -2650301502.5659485,
+   "totalAbsoluteGex": 5520153971.819903,
+   "callOpenInterest": 23352,
+   "putOpenInterest": 65280
+  },
+  {
+   "strike": 20100,
+   "callGex": 508460635.5746707,
+   "putGex": 1735233732.3087761,
+   "netGex": -1226773096.7341056,
+   "totalAbsoluteGex": 2243694367.8834467,
+   "callOpenInterest": 7345,
+   "putOpenInterest": 24157
+  },
+  {
+   "strike": 20200,
+   "callGex": 698741227.6379825,
+   "putGex": 2132405394.7337277,
+   "netGex": -1433664167.095745,
+   "totalAbsoluteGex": 2831146622.3717103,
+   "callOpenInterest": 8501,
+   "putOpenInterest": 27039
+  },
+  {
+   "strike": 20300,
+   "callGex": 775452880.7923131,
+   "putGex": 2681270243.759646,
+   "netGex": -1905817362.9673328,
+   "totalAbsoluteGex": 3456723124.551959,
+   "callOpenInterest": 8497,
+   "putOpenInterest": 27069
+  },
+  {
+   "strike": 20375,
+   "callGex": 835988686.9060231,
+   "putGex": 2566893428.3775,
+   "netGex": -1730904741.471477,
+   "totalAbsoluteGex": 3402882115.283523,
+   "callOpenInterest": 8687,
+   "putOpenInterest": 24212
+  },
+  {
+   "strike": 20400,
+   "callGex": 913050148.3529706,
+   "putGex": 2838701819.3712697,
+   "netGex": -1925651671.018299,
+   "totalAbsoluteGex": 3751751967.7242403,
+   "callOpenInterest": 9117,
+   "putOpenInterest": 27612
+  },
+  {
+   "strike": 20425,
+   "callGex": 1060258233.9848373,
+   "putGex": 2761591060.9365816,
+   "netGex": -1701332826.9517443,
+   "totalAbsoluteGex": 3821849294.921419,
+   "callOpenInterest": 9663,
+   "putOpenInterest": 24660
+  },
+  {
+   "strike": 20450,
+   "callGex": 1057595589.1320751,
+   "putGex": 3494707423.5084224,
+   "netGex": -2437111834.3763475,
+   "totalAbsoluteGex": 4552303012.640497,
+   "callOpenInterest": 9033,
+   "putOpenInterest": 31163
+  },
+  {
+   "strike": 20475,
+   "callGex": 911387249.2317601,
+   "putGex": 3531857256.2161355,
+   "netGex": -2620470006.9843755,
+   "totalAbsoluteGex": 4443244505.447896,
+   "callOpenInterest": 7731,
+   "putOpenInterest": 29201
+  },
+  {
+   "strike": 20500,
+   "callGex": 2092074707.6907296,
+   "putGex": 6932526341.663792,
+   "netGex": -4840451633.9730625,
+   "totalAbsoluteGex": 9024601049.35452,
+   "callOpenInterest": 17225,
+   "putOpenInterest": 59458
+  },
+  {
+   "strike": 20525,
+   "callGex": 1108401831.03762,
+   "putGex": 4132220091.5141997,
+   "netGex": -3023818260.4765797,
+   "totalAbsoluteGex": 5240621922.55182,
+   "callOpenInterest": 8889,
+   "putOpenInterest": 31371
+  },
+  {
+   "strike": 20550,
+   "callGex": 1451158926.723765,
+   "putGex": 3320370097.0753956,
+   "netGex": -1869211170.3516307,
+   "totalAbsoluteGex": 4771529023.79916,
+   "callOpenInterest": 10869,
+   "putOpenInterest": 26027
+  },
+  {
+   "strike": 20575,
+   "callGex": 1099112272.494138,
+   "putGex": 4278241684.4198227,
+   "netGex": -3179129411.925685,
+   "totalAbsoluteGex": 5377353956.91396,
+   "callOpenInterest": 8048,
+   "putOpenInterest": 31244
+  },
+  {
+   "strike": 20600,
+   "callGex": 1394389178.54145,
+   "putGex": 3485521421.20287,
+   "netGex": -2091132242.6614199,
+   "totalAbsoluteGex": 4879910599.74432,
+   "callOpenInterest": 8459,
+   "putOpenInterest": 25986
+  },
+  {
+   "strike": 20625,
+   "callGex": 1640514754.6092901,
+   "putGex": 3836741254.31961,
+   "netGex": -2196226499.71032,
+   "totalAbsoluteGex": 5477256008.9289,
+   "callOpenInterest": 10896,
+   "putOpenInterest": 25638
+  },
+  {
+   "strike": 20650,
+   "callGex": 1417988825.2656,
+   "putGex": 5370343765.3215,
+   "netGex": -3952354940.0558996,
+   "totalAbsoluteGex": 6788332590.5871,
+   "callOpenInterest": 8185,
+   "putOpenInterest": 35369
+  },
+  {
+   "strike": 20675,
+   "callGex": 1754328034.0536304,
+   "putGex": 5095712063.43738,
+   "netGex": -3341384029.3837495,
+   "totalAbsoluteGex": 6850040097.491011,
+   "callOpenInterest": 10904,
+   "putOpenInterest": 31601
+  },
+  {
+   "strike": 20700,
+   "callGex": 1664594604.2312999,
+   "putGex": 5564245577.040991,
+   "netGex": -3899650972.809691,
+   "totalAbsoluteGex": 7228840181.272291,
+   "callOpenInterest": 10051,
+   "putOpenInterest": 28086
+  },
+  {
+   "strike": 20725,
+   "callGex": 1695620793.3556502,
+   "putGex": 5151054554.578171,
+   "netGex": -3455433761.222521,
+   "totalAbsoluteGex": 6846675347.933821,
+   "callOpenInterest": 9388,
+   "putOpenInterest": 28618
+  },
+  {
+   "strike": 20750,
+   "callGex": 1945773972.1406703,
+   "putGex": 6143322759.54768,
+   "netGex": -4197548787.4070096,
+   "totalAbsoluteGex": 8089096731.688351,
+   "callOpenInterest": 10677,
+   "putOpenInterest": 31834
+  },
+  {
+   "strike": 20775,
+   "callGex": 2264164473.07449,
+   "putGex": 6860745311.227292,
+   "netGex": -4596580838.1528015,
+   "totalAbsoluteGex": 9124909784.301783,
+   "callOpenInterest": 11474,
+   "putOpenInterest": 36290
+  },
+  {
+   "strike": 20800,
+   "callGex": 2151804971.6685896,
+   "putGex": 6207495391.554029,
+   "netGex": -4055690419.88544,
+   "totalAbsoluteGex": 8359300363.222619,
+   "callOpenInterest": 10284,
+   "putOpenInterest": 32171
+  },
+  {
+   "strike": 20825,
+   "callGex": 2377001813.43744,
+   "putGex": 6704125086.51144,
+   "netGex": -4327123273.074,
+   "totalAbsoluteGex": 9081126899.94888,
+   "callOpenInterest": 11649,
+   "putOpenInterest": 32345
+  },
+  {
+   "strike": 20850,
+   "callGex": 2291759807.6677504,
+   "putGex": 7585286695.766641,
+   "netGex": -5293526888.09889,
+   "totalAbsoluteGex": 9877046503.434391,
+   "callOpenInterest": 9386,
+   "putOpenInterest": 34816
+  },
+  {
+   "strike": 20875,
+   "callGex": 2611785143.6617494,
+   "putGex": 7015555086.5906105,
+   "netGex": -4403769942.928862,
+   "totalAbsoluteGex": 9627340230.25236,
+   "callOpenInterest": 10552,
+   "putOpenInterest": 30127
+  },
+  {
+   "strike": 20900,
+   "callGex": 2535756261.1195498,
+   "putGex": 7661752599.26727,
+   "netGex": -5125996338.14772,
+   "totalAbsoluteGex": 10197508860.38682,
+   "callOpenInterest": 9433,
+   "putOpenInterest": 33150
+  },
+  {
+   "strike": 20925,
+   "callGex": 2742557619.53502,
+   "putGex": 5382055904.15304,
+   "netGex": -2639498284.61802,
+   "totalAbsoluteGex": 8124613523.68806,
+   "callOpenInterest": 10417,
+   "putOpenInterest": 27990
+  },
+  {
+   "strike": 20950,
+   "callGex": 2180715009.72003,
+   "putGex": 9216053632.00179,
+   "netGex": -7035338622.281759,
+   "totalAbsoluteGex": 11396768641.721819,
+   "callOpenInterest": 10094,
+   "putOpenInterest": 33005
+  },
+  {
+   "strike": 20975,
+   "callGex": 2603523482.60886,
+   "putGex": 8172557711.3388605,
+   "netGex": -5569034228.7300005,
+   "totalAbsoluteGex": 10776081193.94772,
+   "callOpenInterest": 9262,
+   "putOpenInterest": 32008
+  },
+  {
+   "strike": 21000,
+   "callGex": 10203302372.850094,
+   "putGex": 10481034834.361984,
+   "netGex": -277732461.5118904,
+   "totalAbsoluteGex": 20684337207.21208,
+   "callOpenInterest": 37441,
+   "putOpenInterest": 39081
+  },
+  {
+   "strike": 21025,
+   "callGex": 8609334759.02367,
+   "putGex": 2575539510.56514,
+   "netGex": 6033795248.45853,
+   "totalAbsoluteGex": 11184874269.58881,
+   "callOpenInterest": 33002,
+   "putOpenInterest": 9967
+  },
+  {
+   "strike": 21050,
+   "callGex": 9170759584.9485,
+   "putGex": 3052319031.9134097,
+   "netGex": 6118440553.0350895,
+   "totalAbsoluteGex": 12223078616.86191,
+   "callOpenInterest": 34765,
+   "putOpenInterest": 11639
+  },
+  {
+   "strike": 21075,
+   "callGex": 8952619506.484499,
+   "putGex": 2576301615.22041,
+   "netGex": 6376317891.26409,
+   "totalAbsoluteGex": 11528921121.704908,
+   "callOpenInterest": 32070,
+   "putOpenInterest": 9327
+  },
+  {
+   "strike": 21100,
+   "callGex": 8780971769.69355,
+   "putGex": 2629415896.8487196,
+   "netGex": 6151555872.8448305,
+   "totalAbsoluteGex": 11410387666.54227,
+   "callOpenInterest": 29640,
+   "putOpenInterest": 10030
+  },
+  {
+   "strike": 21125,
+   "callGex": 8800578919.63341,
+   "putGex": 2546688054.97134,
+   "netGex": 6253890864.662069,
+   "totalAbsoluteGex": 11347266974.60475,
+   "callOpenInterest": 36063,
+   "putOpenInterest": 10237
+  },
+  {
+   "strike": 21150,
+   "callGex": 8321661709.61895,
+   "putGex": 2610633055.97682,
+   "netGex": 5711028653.64213,
+   "totalAbsoluteGex": 10932294765.59577,
+   "callOpenInterest": 38539,
+   "putOpenInterest": 10981
+  },
+  {
+   "strike": 21175,
+   "callGex": 7559786552.146919,
+   "putGex": 2080340933.58441,
+   "netGex": 5479445618.56251,
+   "totalAbsoluteGex": 9640127485.731329,
+   "callOpenInterest": 28872,
+   "putOpenInterest": 8515
+  },
+  {
+   "strike": 21200,
+   "callGex": 6548299469.67672,
+   "putGex": 2351328141.00555,
+   "netGex": 4196971328.6711698,
+   "totalAbsoluteGex": 8899627610.68227,
+   "callOpenInterest": 29063,
+   "putOpenInterest": 10842
+  },
+  {
+   "strike": 21225,
+   "callGex": 7603113492.094679,
+   "putGex": 2048780888.18802,
+   "netGex": 5554332603.906659,
+   "totalAbsoluteGex": 9651894380.2827,
+   "callOpenInterest": 37673,
+   "putOpenInterest": 9839
+  },
+  {
+   "strike": 21250,
+   "callGex": 5184812506.3308,
+   "putGex": 2296438436.5070395,
+   "netGex": 2888374069.8237605,
+   "totalAbsoluteGex": 7481250942.837839,
+   "callOpenInterest": 26220,
+   "putOpenInterest": 11001
+  },
+  {
+   "strike": 21275,
+   "callGex": 6333934259.4406185,
+   "putGex": 1716297184.73367,
+   "netGex": 4617637074.706948,
+   "totalAbsoluteGex": 8050231444.174289,
+   "callOpenInterest": 33437,
+   "putOpenInterest": 8767
+  },
+  {
+   "strike": 21300,
+   "callGex": 5889445645.415221,
+   "putGex": 1662729932.7777598,
+   "netGex": 4226715712.6374617,
+   "totalAbsoluteGex": 7552175578.192981,
+   "callOpenInterest": 32379,
+   "putOpenInterest": 8449
+  },
+  {
+   "strike": 21325,
+   "callGex": 4793669934.90399,
+   "putGex": 1889115972.0772505,
+   "netGex": 2904553962.8267393,
+   "totalAbsoluteGex": 6682785906.98124,
+   "callOpenInterest": 26237,
+   "putOpenInterest": 10601
+  },
+  {
+   "strike": 21350,
+   "callGex": 4597337116.88496,
+   "putGex": 1676429073.1465201,
+   "netGex": 2920908043.73844,
+   "totalAbsoluteGex": 6273766190.031481,
+   "callOpenInterest": 25151,
+   "putOpenInterest": 10339
+  },
+  {
+   "strike": 21375,
+   "callGex": 4831140634.90569,
+   "putGex": 1586933112.86307,
+   "netGex": 3244207522.04262,
+   "totalAbsoluteGex": 6418073747.768761,
+   "callOpenInterest": 28996,
+   "putOpenInterest": 9026
+  },
+  {
+   "strike": 21400,
+   "callGex": 4294354015.31346,
+   "putGex": 1436290057.2610803,
+   "netGex": 2858063958.0523796,
+   "totalAbsoluteGex": 5730644072.57454,
+   "callOpenInterest": 26753,
+   "putOpenInterest": 8336
+  },
+  {
+   "strike": 21425,
+   "callGex": 4747486323.98187,
+   "putGex": 1488355495.31529,
+   "netGex": 3259130828.6665797,
+   "totalAbsoluteGex": 6235841819.297159,
+   "callOpenInterest": 31593,
+   "putOpenInterest": 9615
+  },
+  {
+   "strike": 21450,
+   "callGex": 4585314203.896358,
+   "putGex": 1517679701.265042,
+   "netGex": 3067634502.631315,
+   "totalAbsoluteGex": 6102993905.1614,
+   "callOpenInterest": 30004,
+   "putOpenInterest": 10045
+  },
+  {
+   "strike": 21475,
+   "callGex": 4217555381.7545815,
+   "putGex": 1323027448.344504,
+   "netGex": 2894527933.410077,
+   "totalAbsoluteGex": 5540582830.099086,
+   "callOpenInterest": 29677,
+   "putOpenInterest": 9334
+  },
+  {
+   "strike": 21500,
+   "callGex": 8538262338.703229,
+   "putGex": 2346945881.9147463,
+   "netGex": 6191316456.788483,
+   "totalAbsoluteGex": 10885208220.617975,
+   "callOpenInterest": 60140,
+   "putOpenInterest": 17064
+  },
+  {
+   "strike": 21525,
+   "callGex": 3548035140.284628,
+   "putGex": 1154774673.6480992,
+   "netGex": 2393260466.636529,
+   "totalAbsoluteGex": 4702809813.932727,
+   "callOpenInterest": 26300,
+   "putOpenInterest": 8916
+  },
+  {
+   "strike": 21550,
+   "callGex": 3787083831.0019803,
+   "putGex": 1220323532.9266675,
+   "netGex": 2566760298.0753126,
+   "totalAbsoluteGex": 5007407363.928648,
+   "callOpenInterest": 27093,
+   "putOpenInterest": 9662
+  },
+  {
+   "strike": 21575,
+   "callGex": 3911868576.314968,
+   "putGex": 1204562321.603191,
+   "netGex": 2707306254.711777,
+   "totalAbsoluteGex": 5116430897.9181595,
+   "callOpenInterest": 30589,
+   "putOpenInterest": 9873
+  },
+  {
+   "strike": 21600,
+   "callGex": 3091175693.2914233,
+   "putGex": 1032998552.1187605,
+   "netGex": 2058177141.1726627,
+   "totalAbsoluteGex": 4124174245.410184,
+   "callOpenInterest": 24411,
+   "putOpenInterest": 9078
+  },
+  {
+   "strike": 21625,
+   "callGex": 3250757000.3036566,
+   "putGex": 1049573094.9596803,
+   "netGex": 2201183905.343976,
+   "totalAbsoluteGex": 4300330095.263337,
+   "callOpenInterest": 28492,
+   "putOpenInterest": 8870
+  },
+  {
+   "strike": 21700,
+   "callGex": 2929586039.767038,
+   "putGex": 853831846.5567471,
+   "netGex": 2075754193.210291,
+   "totalAbsoluteGex": 3783417886.323785,
+   "callOpenInterest": 26985,
+   "putOpenInterest": 7015
+  },
+  {
+   "strike": 21800,
+   "callGex": 2668733398.8081894,
+   "putGex": 692231122.672731,
+   "netGex": 1976502276.1354585,
+   "totalAbsoluteGex": 3360964521.4809203,
+   "callOpenInterest": 28150,
+   "putOpenInterest": 6799
+  },
+  {
+   "strike": 21900,
+   "callGex": 2323509842.4035063,
+   "putGex": 567024468.041733,
+   "netGex": 1756485374.3617733,
+   "totalAbsoluteGex": 2890534310.445239,
+   "callOpenInterest": 26848,
+   "putOpenInterest": 6645
+  },
+  {
+   "strike": 22000,
+   "callGex": 5281843229.0076685,
+   "putGex": 1452742007.5507245,
+   "netGex": 3829101221.456944,
+   "totalAbsoluteGex": 6734585236.5583935,
+   "callOpenInterest": 66090,
+   "putOpenInterest": 21044
+  },
+  {
+   "strike": 22100,
+   "callGex": 1217317731.713699,
+   "putGex": 370178278.34132624,
+   "netGex": 847139453.3723729,
+   "totalAbsoluteGex": 1587496010.0550253,
+   "callOpenInterest": 18271,
+   "putOpenInterest": 5103
+  },
+  {
+   "strike": 22200,
+   "callGex": 1076673074.7023818,
+   "putGex": 368889669.0723323,
+   "netGex": 707783405.6300495,
+   "totalAbsoluteGex": 1445562743.7747142,
+   "callOpenInterest": 16237,
+   "putOpenInterest": 5252
+  },
+  {
+   "strike": 22300,
+   "callGex": 966449123.321626,
+   "putGex": 358041720.9492033,
+   "netGex": 608407402.3724227,
+   "totalAbsoluteGex": 1324490844.2708292,
+   "callOpenInterest": 17376,
+   "putOpenInterest": 5231
+  },
+  {
+   "strike": 22400,
+   "callGex": 819760392.8471222,
+   "putGex": 254297023.53130296,
+   "netGex": 565463369.3158193,
+   "totalAbsoluteGex": 1074057416.3784251,
+   "callOpenInterest": 14726,
+   "putOpenInterest": 4619
+  },
+  {
+   "strike": 22500,
+   "callGex": 1376846547.0073884,
+   "putGex": 333676044.6984423,
+   "netGex": 1043170502.3089461,
+   "totalAbsoluteGex": 1710522591.7058306,
+   "callOpenInterest": 26871,
+   "putOpenInterest": 7216
+  },
+  {
+   "strike": 22600,
+   "callGex": 579438971.4274025,
+   "putGex": 156852519.24711138,
+   "netGex": 422586452.1802911,
+   "totalAbsoluteGex": 736291490.6745138,
+   "callOpenInterest": 12615,
+   "putOpenInterest": 3483
+  },
+  {
+   "strike": 22700,
+   "callGex": 365751359.2330255,
+   "putGex": 113983036.94476213,
+   "netGex": 251768322.28826338,
+   "totalAbsoluteGex": 479734396.1777876,
+   "callOpenInterest": 9038,
+   "putOpenInterest": 2866
+  },
+  {
+   "strike": 22800,
+   "callGex": 440526000.1704713,
+   "putGex": 96218895.69393513,
+   "netGex": 344307104.47653615,
+   "totalAbsoluteGex": 536744895.86440647,
+   "callOpenInterest": 10230,
+   "putOpenInterest": 2602
+  },
+  {
+   "strike": 22900,
+   "callGex": 274395639.0980565,
+   "putGex": 92512118.96144524,
+   "netGex": 181883520.13661125,
+   "totalAbsoluteGex": 366907758.05950177,
+   "callOpenInterest": 7410,
+   "putOpenInterest": 2445
+  },
+  {
+   "strike": 23000,
+   "callGex": 901386226.5467373,
+   "putGex": 274414847.53570193,
+   "netGex": 626971379.0110354,
+   "totalAbsoluteGex": 1175801074.0824392,
+   "callOpenInterest": 24341,
+   "putOpenInterest": 7461
+  },
+  {
+   "strike": 23100,
+   "callGex": 226443297.20023578,
+   "putGex": 65813721.310783476,
+   "netGex": 160629575.8894523,
+   "totalAbsoluteGex": 292257018.51101923,
+   "callOpenInterest": 6256,
+   "putOpenInterest": 1955
+  },
+  {
+   "strike": 23200,
+   "callGex": 159059464.5266272,
+   "putGex": 25854442.721888065,
+   "netGex": 133205021.80473915,
+   "totalAbsoluteGex": 184913907.24851528,
+   "callOpenInterest": 5489,
+   "putOpenInterest": 982
+  },
+  {
+   "strike": 23300,
+   "callGex": 130427632.99557424,
+   "putGex": 23579201.68821272,
+   "netGex": 106848431.30736151,
+   "totalAbsoluteGex": 154006834.68378696,
+   "callOpenInterest": 4486,
+   "putOpenInterest": 1084
+  },
+  {
+   "strike": 23400,
+   "callGex": 78856646.34783342,
+   "putGex": 25147952.412236247,
+   "netGex": 53708693.93559718,
+   "totalAbsoluteGex": 104004598.76006967,
+   "callOpenInterest": 3380,
+   "putOpenInterest": 1080
+  },
+  {
+   "strike": 23500,
+   "callGex": 136959313.03365785,
+   "putGex": 44508710.44773644,
+   "netGex": 92450602.5859214,
+   "totalAbsoluteGex": 181468023.4813943,
+   "callOpenInterest": 5556,
+   "putOpenInterest": 1920
+  },
+  {
+   "strike": 23600,
+   "callGex": 71278475.85561986,
+   "putGex": 19738984.607266746,
+   "netGex": 51539491.248353116,
+   "totalAbsoluteGex": 91017460.4628866,
+   "callOpenInterest": 3023,
+   "putOpenInterest": 936
+  },
+  {
+   "strike": 23700,
+   "callGex": 49010924.4030005,
+   "putGex": 18212866.744343672,
+   "netGex": 30798057.658656824,
+   "totalAbsoluteGex": 67223791.14734417,
+   "callOpenInterest": 2198,
+   "putOpenInterest": 793
+  },
+  {
+   "strike": 23800,
+   "callGex": 38706529.288950324,
+   "putGex": 14724969.177074295,
+   "netGex": 23981560.11187603,
+   "totalAbsoluteGex": 53431498.46602462,
+   "callOpenInterest": 2208,
+   "putOpenInterest": 739
+  },
+  {
+   "strike": 23900,
+   "callGex": 31357807.823398534,
+   "putGex": 11703557.226077415,
+   "netGex": 19654250.59732112,
+   "totalAbsoluteGex": 43061365.04947595,
+   "callOpenInterest": 1935,
+   "putOpenInterest": 632
+  },
+  {
+   "strike": 24000,
+   "callGex": 102799110.03941345,
+   "putGex": 19198541.799430676,
+   "netGex": 83600568.23998278,
+   "totalAbsoluteGex": 121997651.83884412,
+   "callOpenInterest": 5387,
+   "putOpenInterest": 1287
+  },
+  {
+   "strike": 24100,
+   "callGex": 22784380.631132614,
+   "putGex": 7558246.797903186,
+   "netGex": 15226133.833229428,
+   "totalAbsoluteGex": 30342627.429035798,
+   "callOpenInterest": 1281,
+   "putOpenInterest": 410
+  },
+  {
+   "strike": 24200,
+   "callGex": 17376882.831644442,
+   "putGex": 5439610.412063405,
+   "netGex": 11937272.419581037,
+   "totalAbsoluteGex": 22816493.243707847,
+   "callOpenInterest": 1128,
+   "putOpenInterest": 349
+  },
+  {
+   "strike": 24300,
+   "callGex": 17326110.026635468,
+   "putGex": 5203371.186728703,
+   "netGex": 12122738.839906765,
+   "totalAbsoluteGex": 22529481.21336417,
+   "callOpenInterest": 1106,
+   "putOpenInterest": 340
+  },
+  {
+   "strike": 24400,
+   "callGex": 11428685.8885968,
+   "putGex": 3152328.330097103,
+   "netGex": 8276357.558499696,
+   "totalAbsoluteGex": 14581014.218693903,
+   "callOpenInterest": 1003,
+   "putOpenInterest": 282
+  },
+  {
+   "strike": 24500,
+   "callGex": 22503206.83661282,
+   "putGex": 7390133.643343071,
+   "netGex": 15113073.193269748,
+   "totalAbsoluteGex": 29893340.479955893,
+   "callOpenInterest": 1919,
+   "putOpenInterest": 626
+  },
+  {
+   "strike": 24600,
+   "callGex": 9315488.78434332,
+   "putGex": 3171592.1546540274,
+   "netGex": 6143896.629689293,
+   "totalAbsoluteGex": 12487080.938997349,
+   "callOpenInterest": 822,
+   "putOpenInterest": 266
+  },
+  {
+   "strike": 24700,
+   "callGex": 9524643.799836786,
+   "putGex": 2785741.371554007,
+   "netGex": 6738902.42828278,
+   "totalAbsoluteGex": 12310385.171390794,
+   "callOpenInterest": 794,
+   "putOpenInterest": 282
+  },
+  {
+   "strike": 24800,
+   "callGex": 8982161.900918722,
+   "putGex": 2595740.6024045246,
+   "netGex": 6386421.298514198,
+   "totalAbsoluteGex": 11577902.503323246,
+   "callOpenInterest": 826,
+   "putOpenInterest": 268
+  },
+  {
+   "strike": 24900,
+   "callGex": 6853893.057435306,
+   "putGex": 2270625.8269705963,
+   "netGex": 4583267.23046471,
+   "totalAbsoluteGex": 9124518.884405902,
+   "callOpenInterest": 739,
+   "putOpenInterest": 237
+  },
+  {
+   "strike": 25000,
+   "callGex": 25313660.476423092,
+   "putGex": 6850116.423998497,
+   "netGex": 18463544.052424595,
+   "totalAbsoluteGex": 32163776.90042159,
+   "callOpenInterest": 2735,
+   "putOpenInterest": 777
+  },
+  {
+   "strike": 25100,
+   "callGex": 5295014.294818364,
+   "putGex": 1623237.856980242,
+   "netGex": 3671776.4378381222,
+   "totalAbsoluteGex": 6918252.151798606,
+   "callOpenInterest": 667,
+   "putOpenInterest": 181
+  },
+  {
+   "strike": 25200,
+   "callGex": 4993723.686847738,
+   "putGex": 1855922.448742373,
+   "netGex": 3137801.238105365,
+   "totalAbsoluteGex": 6849646.135590111,
+   "callOpenInterest": 623,
+   "putOpenInterest": 235
+  }
+ ],
+ "byExpiration": [
+  {
+   "expiration": "2026-12-03",
+   "callGex": 17661418421.7056,
+   "putGex": 16997778479.479897,
+   "netGex": 663639942.2257042
+  },
+  {
+   "expiration": "2026-12-04",
+   "callGex": 17898701342.38689,
+   "putGex": 15582062548.57812,
+   "netGex": 2316638793.808771
+  },
+  {
+   "expiration": "2026-12-07",
+   "callGex": 14056202260.845737,
+   "putGex": 14641217183.366463,
+   "netGex": -585014922.5207253
+  },
+  {
+   "expiration": "2026-12-08",
+   "callGex": 14911135004.489681,
+   "putGex": 13827656296.581503,
+   "netGex": 1083478707.9081783
+  },
+  {
+   "expiration": "2026-12-09",
+   "callGex": 17258271799.92912,
+   "putGex": 14681319263.134771,
+   "netGex": 2576952536.794348
+  },
+  {
+   "expiration": "2026-12-11",
+   "callGex": 15498897418.55551,
+   "putGex": 13561338816.312584,
+   "netGex": 1937558602.2429256
+  },
+  {
+   "expiration": "2026-12-18",
+   "callGex": 22985329290.855957,
+   "putGex": 19137249447.427055,
+   "netGex": 3848079843.4289017
+  },
+  {
+   "expiration": "2026-12-25",
+   "callGex": 12853371836.379208,
+   "putGex": 12950030458.755713,
+   "netGex": -96658622.3765049
+  },
+  {
+   "expiration": "2027-01-01",
+   "callGex": 12669032906.841707,
+   "putGex": 11644093559.019098,
+   "netGex": 1024939347.822609
+  },
+  {
+   "expiration": "2027-01-08",
+   "callGex": 11576177574.475914,
+   "putGex": 10380287359.370508,
+   "netGex": 1195890215.1054058
+  },
+  {
+   "expiration": "2027-01-15",
+   "callGex": 17705726182.438503,
+   "putGex": 16978816669.474613,
+   "netGex": 726909512.9638901
+  },
+  {
+   "expiration": "2027-02-19",
+   "callGex": 16771766673.274202,
+   "putGex": 15350910165.04903,
+   "netGex": 1420856508.225172
+  },
+  {
+   "expiration": "2027-03-19",
+   "callGex": 14913432664.329466,
+   "putGex": 14574716228.831602,
+   "netGex": 338716435.49786377
+  },
+  {
+   "expiration": "2027-04-16",
+   "callGex": 13728474324.70423,
+   "putGex": 11816481845.632658,
+   "netGex": 1911992479.0715714
+  },
+  {
+   "expiration": "2027-05-21",
+   "callGex": 11198027551.451138,
+   "putGex": 10833665973.041332,
+   "netGex": 364361578.4098053
+  }
+ ],
+ "levels": [
+  {
+   "id": "gamma_flip",
+   "kind": "gamma_flip",
+   "label": "Gamma flip",
+   "sourcePrice": 20936.97127127742,
+   "exposure": null,
+   "sourceUnderlying": "NDX",
+   "mappedInstrument": "NQ",
+   "mappedPrice": 21086.97127127742
+  },
+  {
+   "id": "top_gex:20950",
+   "kind": "top_gex",
+   "label": "#1 20950",
+   "sourcePrice": 20950,
+   "exposure": -7035338622.281759,
+   "rank": 1,
+   "sourceUnderlying": "NDX",
+   "mappedInstrument": "NQ",
+   "mappedPrice": 21100
+  },
+  {
+   "id": "top_gex:20975",
+   "kind": "top_gex",
+   "label": "#9 20975",
+   "sourcePrice": 20975,
+   "exposure": -5569034228.7300005,
+   "rank": 9,
+   "sourceUnderlying": "NDX",
+   "mappedInstrument": "NQ",
+   "mappedPrice": 21125
+  },
+  {
+   "id": "call_wall",
+   "kind": "call_wall",
+   "label": "Call wall",
+   "sourcePrice": 21000,
+   "exposure": 10203302372.850094,
+   "sourceUnderlying": "NDX",
+   "mappedInstrument": "NQ",
+   "mappedPrice": 21150
+  },
+  {
+   "id": "top_gex:21025",
+   "kind": "top_gex",
+   "label": "#7 21025",
+   "sourcePrice": 21025,
+   "exposure": 6033795248.45853,
+   "rank": 7,
+   "sourceUnderlying": "NDX",
+   "mappedInstrument": "NQ",
+   "mappedPrice": 21175
+  },
+  {
+   "id": "top_gex:21050",
+   "kind": "top_gex",
+   "label": "#6 21050",
+   "sourcePrice": 21050,
+   "exposure": 6118440553.0350895,
+   "rank": 6,
+   "sourceUnderlying": "NDX",
+   "mappedInstrument": "NQ",
+   "mappedPrice": 21200
+  },
+  {
+   "id": "top_gex:21075",
+   "kind": "top_gex",
+   "label": "#2 21075",
+   "sourcePrice": 21075,
+   "exposure": 6376317891.26409,
+   "rank": 2,
+   "sourceUnderlying": "NDX",
+   "mappedInstrument": "NQ",
+   "mappedPrice": 21225
+  },
+  {
+   "id": "top_gex:21100",
+   "kind": "top_gex",
+   "label": "#5 21100",
+   "sourcePrice": 21100,
+   "exposure": 6151555872.8448305,
+   "rank": 5,
+   "sourceUnderlying": "NDX",
+   "mappedInstrument": "NQ",
+   "mappedPrice": 21250
+  },
+  {
+   "id": "top_gex:21125",
+   "kind": "top_gex",
+   "label": "#3 21125",
+   "sourcePrice": 21125,
+   "exposure": 6253890864.662069,
+   "rank": 3,
+   "sourceUnderlying": "NDX",
+   "mappedInstrument": "NQ",
+   "mappedPrice": 21275
+  },
+  {
+   "id": "top_gex:21150",
+   "kind": "top_gex",
+   "label": "#8 21150",
+   "sourcePrice": 21150,
+   "exposure": 5711028653.64213,
+   "rank": 8,
+   "sourceUnderlying": "NDX",
+   "mappedInstrument": "NQ",
+   "mappedPrice": 21300
+  },
+  {
+   "id": "top_gex:21225",
+   "kind": "top_gex",
+   "label": "#10 21225",
+   "sourcePrice": 21225,
+   "exposure": 5554332603.906659,
+   "rank": 10,
+   "sourceUnderlying": "NDX",
+   "mappedInstrument": "NQ",
+   "mappedPrice": 21375
+  },
+  {
+   "id": "top_gex:21500",
+   "kind": "top_gex",
+   "label": "#4 21500",
+   "sourcePrice": 21500,
+   "exposure": 6191316456.788483,
+   "rank": 4,
+   "sourceUnderlying": "NDX",
+   "mappedInstrument": "NQ",
+   "mappedPrice": 21650
+  }
+ ],
+ "topLevels": [
+  {
+   "strike": 20950,
+   "netGex": -7035338622.281759,
+   "rank": 1
+  },
+  {
+   "strike": 20975,
+   "netGex": -5569034228.7300005,
+   "rank": 9
+  },
+  {
+   "strike": 21025,
+   "netGex": 6033795248.45853,
+   "rank": 7
+  },
+  {
+   "strike": 21050,
+   "netGex": 6118440553.0350895,
+   "rank": 6
+  },
+  {
+   "strike": 21075,
+   "netGex": 6376317891.26409,
+   "rank": 2
+  },
+  {
+   "strike": 21100,
+   "netGex": 6151555872.8448305,
+   "rank": 5
+  },
+  {
+   "strike": 21125,
+   "netGex": 6253890864.662069,
+   "rank": 3
+  },
+  {
+   "strike": 21150,
+   "netGex": 5711028653.64213,
+   "rank": 8
+  },
+  {
+   "strike": 21225,
+   "netGex": 5554332603.906659,
+   "rank": 10
+  },
+  {
+   "strike": 21500,
+   "netGex": 6191316456.788483,
+   "rank": 4
+  }
+ ],
+ "gammaFlip": {
+  "selectionRule": "nearest_to_spot: the crossing closest to the index spot price; on a tie, the lower price",
+  "method": "bs_reprice_grid",
+  "grid": {
+   "min": 17850,
+   "max": 24149.999999999996,
+   "step": 52.5
+  },
+  "excludedRecords": 0,
+  "status": "found",
+  "crossings": [
+   20936.97127127742
+  ],
+  "selected": 20936.97127127742,
+  "profile": [
+   {
+    "price": 17850,
+    "netGex": -8643272030.633299
+   },
+   {
+    "price": 17902.5,
+    "netGex": -9027346247.806963
+   },
+   {
+    "price": 17955,
+    "netGex": -9431810178.610098
+   },
+   {
+    "price": 18007.5,
+    "netGex": -9857731062.96205
+   },
+   {
+    "price": 18060,
+    "netGex": -10306078018.863255
+   },
+   {
+    "price": 18112.5,
+    "netGex": -10778030214.129805
+   },
+   {
+    "price": 18165,
+    "netGex": -11275210630.997341
+   },
+   {
+    "price": 18217.5,
+    "netGex": -11799653917.990088
+   },
+   {
+    "price": 18270,
+    "netGex": -12353466926.851124
+   },
+   {
+    "price": 18322.5,
+    "netGex": -12938366337.473
+   },
+   {
+    "price": 18375,
+    "netGex": -13555428569.282919
+   },
+   {
+    "price": 18427.5,
+    "netGex": -14205334794.211472
+   },
+   {
+    "price": 18480,
+    "netGex": -14889135424.102108
+   },
+   {
+    "price": 18532.5,
+    "netGex": -15609223227.067183
+   },
+   {
+    "price": 18585,
+    "netGex": -16369957418.181227
+   },
+   {
+    "price": 18637.5,
+    "netGex": -17177332410.317554
+   },
+   {
+    "price": 18690,
+    "netGex": -18037296832.72521
+   },
+   {
+    "price": 18742.5,
+    "netGex": -18952857620.54277
+   },
+   {
+    "price": 18795,
+    "netGex": -19920912499.979298
+   },
+   {
+    "price": 18847.5,
+    "netGex": -20930502968.69171
+   },
+   {
+    "price": 18900,
+    "netGex": -21964221658.561302
+   },
+   {
+    "price": 18952.5,
+    "netGex": -23003352724.58956
+   },
+   {
+    "price": 19005,
+    "netGex": -24035285169.310905
+   },
+   {
+    "price": 19057.5,
+    "netGex": -25060008239.598373
+   },
+   {
+    "price": 19110,
+    "netGex": -26092321698.85052
+   },
+   {
+    "price": 19162.5,
+    "netGex": -27158055045.007034
+   },
+   {
+    "price": 19215,
+    "netGex": -28285219095.77345
+   },
+   {
+    "price": 19267.5,
+    "netGex": -29493325746.60391
+   },
+   {
+    "price": 19320,
+    "netGex": -30785180590.513268
+   },
+   {
+    "price": 19372.5,
+    "netGex": -32144885021.801147
+   },
+   {
+    "price": 19425,
+    "netGex": -33543622228.38925
+   },
+   {
+    "price": 19477.5,
+    "netGex": -34951650950.28079
+   },
+   {
+    "price": 19530,
+    "netGex": -36352048137.16258
+   },
+   {
+    "price": 19582.5,
+    "netGex": -37750509580.94272
+   },
+   {
+    "price": 19635,
+    "netGex": -39176537921.0696
+   },
+   {
+    "price": 19687.5,
+    "netGex": -40674140606.71773
+   },
+   {
+    "price": 19740,
+    "netGex": -42283874361.67906
+   },
+   {
+    "price": 19792.5,
+    "netGex": -44022143714.82146
+   },
+   {
+    "price": 19845,
+    "netGex": -45867166854.57713
+   },
+   {
+    "price": 19897.5,
+    "netGex": -47761533151.142494
+   },
+   {
+    "price": 19950,
+    "netGex": -49635834898.01043
+   },
+   {
+    "price": 20002.5,
+    "netGex": -51446607166.17557
+   },
+   {
+    "price": 20055,
+    "netGex": -53210319137.480125
+   },
+   {
+    "price": 20107.5,
+    "netGex": -55011428684.794785
+   },
+   {
+    "price": 20160,
+    "netGex": -56970970510.813774
+   },
+   {
+    "price": 20212.5,
+    "netGex": -59180598084.83459
+   },
+   {
+    "price": 20265,
+    "netGex": -61627646017.33227
+   },
+   {
+    "price": 20317.5,
+    "netGex": -64148142416.32127
+   },
+   {
+    "price": 20370,
+    "netGex": -66435720682.57957
+   },
+   {
+    "price": 20422.5,
+    "netGex": -68104444098.8043
+   },
+   {
+    "price": 20475,
+    "netGex": -68770680434.372
+   },
+   {
+    "price": 20527.5,
+    "netGex": -68110103537.96314
+   },
+   {
+    "price": 20580,
+    "netGex": -65870061937.99836
+   },
+   {
+    "price": 20632.5,
+    "netGex": -61853442075.26122
+   },
+   {
+    "price": 20685,
+    "netGex": -55905553473.90364
+   },
+   {
+    "price": 20737.5,
+    "netGex": -47921720568.134384
+   },
+   {
+    "price": 20790,
+    "netGex": -37872379134.94599
+   },
+   {
+    "price": 20842.5,
+    "netGex": -25838417550.889603
+   },
+   {
+    "price": 20895,
+    "netGex": -12057393832.785545
+   },
+   {
+    "price": 20947.5,
+    "netGex": 3024664845.808086
+   },
+   {
+    "price": 21000,
+    "netGex": 18728340894.091827
+   },
+   {
+    "price": 21052.5,
+    "netGex": 34192905229.092976
+   },
+   {
+    "price": 21105,
+    "netGex": 48527103043.23785
+   },
+   {
+    "price": 21157.5,
+    "netGex": 61013421975.63028
+   },
+   {
+    "price": 21210,
+    "netGex": 71269564737.00362
+   },
+   {
+    "price": 21262.5,
+    "netGex": 79283513727.10938
+   },
+   {
+    "price": 21315,
+    "netGex": 85308711712.10962
+   },
+   {
+    "price": 21367.5,
+    "netGex": 89682636764.60481
+   },
+   {
+    "price": 21420,
+    "netGex": 92666573780.53915
+   },
+   {
+    "price": 21472.5,
+    "netGex": 94381813261.32318
+   },
+   {
+    "price": 21525,
+    "netGex": 94856514909.60408
+   },
+   {
+    "price": 21577.5,
+    "netGex": 94134503914.97804
+   },
+   {
+    "price": 21630,
+    "netGex": 92368239230.65237
+   },
+   {
+    "price": 21682.5,
+    "netGex": 89838507099.7262
+   },
+   {
+    "price": 21735,
+    "netGex": 86895871667.7775
+   },
+   {
+    "price": 21787.5,
+    "netGex": 83865467417.16348
+   },
+   {
+    "price": 21840,
+    "netGex": 80968722392.83212
+   },
+   {
+    "price": 21892.5,
+    "netGex": 78294356258.85315
+   },
+   {
+    "price": 21945,
+    "netGex": 75819370949.44606
+   },
+   {
+    "price": 21997.5,
+    "netGex": 73459494188.15346
+   },
+   {
+    "price": 22050,
+    "netGex": 71123310868.60445
+   },
+   {
+    "price": 22102.5,
+    "netGex": 68750396492.81514
+   },
+   {
+    "price": 22155,
+    "netGex": 66325046868.340096
+   },
+   {
+    "price": 22207.5,
+    "netGex": 63868804649.849434
+   },
+   {
+    "price": 22260,
+    "netGex": 61422369940.77248
+   },
+   {
+    "price": 22312.5,
+    "netGex": 59027930829.09683
+   },
+   {
+    "price": 22365,
+    "netGex": 56718034334.75675
+   },
+   {
+    "price": 22417.5,
+    "netGex": 54511544994.336365
+   },
+   {
+    "price": 22470,
+    "netGex": 52414580844.89764
+   },
+   {
+    "price": 22522.5,
+    "netGex": 50424462934.843094
+   },
+   {
+    "price": 22575,
+    "netGex": 48535346014.8984
+   },
+   {
+    "price": 22627.5,
+    "netGex": 46743809541.904915
+   },
+   {
+    "price": 22680,
+    "netGex": 45051832880.94635
+   },
+   {
+    "price": 22732.5,
+    "netGex": 43464839309.73783
+   },
+   {
+    "price": 22785,
+    "netGex": 41984773406.50492
+   },
+   {
+    "price": 22837.5,
+    "netGex": 40601652445.82115
+   },
+   {
+    "price": 22890,
+    "netGex": 39289311892.695335
+   },
+   {
+    "price": 22942.5,
+    "netGex": 38009751353.41231
+   },
+   {
+    "price": 22995,
+    "netGex": 36725471569.74915
+   },
+   {
+    "price": 23047.5,
+    "netGex": 35413616370.37336
+   },
+   {
+    "price": 23100,
+    "netGex": 34073935524.32074
+   },
+   {
+    "price": 23152.5,
+    "netGex": 32726301516.43468
+   },
+   {
+    "price": 23205,
+    "netGex": 31400030370.33649
+   },
+   {
+    "price": 23257.5,
+    "netGex": 30121671184.12726
+   },
+   {
+    "price": 23310,
+    "netGex": 28907406891.077377
+   },
+   {
+    "price": 23362.5,
+    "netGex": 27762055998.9813
+   },
+   {
+    "price": 23415,
+    "netGex": 26682546950.383377
+   },
+   {
+    "price": 23467.5,
+    "netGex": 25662306517.026855
+   },
+   {
+    "price": 23520,
+    "netGex": 24694206719.732162
+   },
+   {
+    "price": 23572.5,
+    "netGex": 23771716364.03155
+   },
+   {
+    "price": 23625,
+    "netGex": 22889062960.033737
+   },
+   {
+    "price": 23677.5,
+    "netGex": 22041188922.15796
+   },
+   {
+    "price": 23730,
+    "netGex": 21223748579.03389
+   },
+   {
+    "price": 23782.5,
+    "netGex": 20433072414.83547
+   },
+   {
+    "price": 23835,
+    "netGex": 19666103030.589996
+   },
+   {
+    "price": 23887.5,
+    "netGex": 18920479258.697906
+   },
+   {
+    "price": 23940,
+    "netGex": 18194884120.467903
+   },
+   {
+    "price": 23992.5,
+    "netGex": 17489480355.451035
+   },
+   {
+    "price": 24045,
+    "netGex": 16806024351.649359
+   },
+   {
+    "price": 24097.5,
+    "netGex": 16147339497.193216
+   },
+   {
+    "price": 24150,
+    "netGex": 15516219604.750334
+   }
+  ]
+ },
+ "callWall": {
+  "strike": 21000,
+  "value": 10203302372.850094,
+  "method": "call_gex"
+ },
+ "basis": {
+  "basis": 150,
+  "futuresContract": "NQZ6",
+  "futuresPrice": 21150,
+  "futuresTimestamp": "2026-12-02T16:00:00-05:00",
+  "indexTimestamp": "2026-12-02T16:00:00-05:00",
+  "status": "ok",
+  "timestampSkewMinutes": 0,
+  "warnings": []
+ }
+}
